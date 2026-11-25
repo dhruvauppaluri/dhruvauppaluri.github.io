@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="A firmware-programmable protocol emulator ASIC for the Jane Street Tiny Tapeout challenge, with a 16-instruction processor, serial program loader, eight bidirectional pins, and a tiny signal classifier." />
-  <title>Programmable Protocol Emulator ASIC | Dhruva Uppaluri</title>
+  <meta name="description" content="SETL: a reprogrammable protocol emulator ASIC for the Jane Street challenge. Protocols are stored as state graphs in on-chip SRAM and run on four deterministic lanes, with no CPU. GDS complete on IHP SG13CMOS5L via Tiny Tapeout." />
+  <title>SETL Protocol Emulator ASIC | Dhruva Uppaluri</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -20,9 +20,9 @@
   <main class="project-detail">
     <div class="project-detail__back"><a href="index.html#projects" class="project-link">← Back to Projects</a></div>
     <header class="project-detail__header">
-      <span class="project-detail__meta">2026 · RTL Complete · SystemVerilog · Tiny Tapeout · IHP CMOS5L</span>
-      <h1 class="project-detail__title">Programmable Protocol Emulator ASIC — Jane Street Challenge</h1>
-      <p class="project-detail__subtitle">A small processor that turns wire protocols into firmware. Instead of committing the chip to one UART, SPI, or I²C circuit, one deterministic execution engine can change behavior through a serial program loader after reset.</p>
+      <span class="project-detail__meta">2026 · GDS complete · Verilog · Tiny Tapeout 8×4 · IHP SG13CMOS5L</span>
+      <h1 class="project-detail__title">SETL Protocol Emulator ASIC — Jane Street Challenge</h1>
+      <p class="project-detail__subtitle">A protocol emulator with no CPU. Wire protocols are compiled into state graphs stored in on-chip SRAM, and four lanes run those graphs at the same time on a deterministic schedule. The same chip can be UART, SPI, I²C, JTAG, CAN, USB low-speed, or a protocol nobody has written yet.</p>
       <div class="project-detail__actions">
         <a href="https://github.com/dhruvauppaluri/Dhruva-Uppaluri-JaneStreetASIC" class="btn btn-primary">View source</a>
         <a href="https://blog.janestreet.com/protocol-emulator-asic-competition/" class="btn btn-ghost">Competition brief</a>
@@ -30,94 +30,122 @@
     </header>
 
     <section class="project-detail__section">
+      <h2>The layout</h2>
+      <figure class="project-detail__figure"><a href="jane-street-asic-gds.jpg"><img src="jane-street-asic-gds.jpg" alt="GDS layout render of the SETL chip: two SRAM macros on the left edge and a field of standard-cell logic filling the rest of the 8 by 4 tile area" /></a><figcaption>The final GDS from Tiny Tapeout CI. The two blocks on the left are the IHP 512×32 SRAM macros that hold the protocol programs. The logic to their right is about 9,000 standard cells for the lanes, pin router, and host interface. The design uses 24.7% of the 8×4 tile area.</figcaption></figure>
+    </section>
+
+    <section class="project-detail__section">
       <h2>Overview</h2>
-      <p>The challenge is to build a general-purpose protocol emulator, not three unrelated protocol blocks. This design moves the protocol sequence into a short program: instructions choose pin values and directions, wait exact cycle counts, sample inputs, perform small integer operations, and branch.</p>
+      <p>The challenge asks for a general-purpose protocol emulator: one chip that can still run protocols it wasn't designed for after it is fabricated. Most entries put a small CPU on the chip and run protocols in software, so each protocol step costs several instructions. SETL (Sparse Event-Transition Lanes) stores the protocol as the state machine itself, so each step is one state change.</p>
       <ul>
         <li><strong>Builder:</strong> Dhruva Uppaluri.</li>
-        <li><strong>Current status:</strong> RTL, protocol firmware, regression tests, lint, and generic synthesis pass.</li>
-        <li><strong>Core:</strong> 32 × 16-bit program memory, four 8-bit registers, eight bidirectional pins, and a 16-instruction ISA.</li>
-        <li><strong>Extension:</strong> a tiny programmable linear classifier for short patterns in protocol-pin activity.</li>
-        <li><strong>Remaining:</strong> physical IHP placement, routing, extracted timing, DRC/LVS, and tapeout sign-off.</li>
+        <li><strong>Current status:</strong> GDS complete. The Tiny Tapeout precheck passes, LVS is clean, there are no setup or hold violations at any corner at 33 MHz, and all 19 directed tests pass on the routed gate-level netlist.</li>
+        <li><strong>Memory:</strong> 512 × 64-bit state records in two IHP SRAM macros.</li>
+        <li><strong>Execution:</strong> four lanes on a deterministic barrel. Every lane can change state on every one of its ticks, and no lane can stall another.</li>
+        <li><strong>Remaining:</strong> a faster signed-off clock, then bring-up on the demo board once silicon exists. Submission deadline is January 18, 2027.</li>
       </ul>
       <p class="plain-note"><strong>Independent project:</strong> this work responds to the public competition brief and is not affiliated with or endorsed by Jane Street.</p>
     </section>
 
     <section class="project-detail__section">
-      <h2>System architecture</h2>
-      <p>The silicon remains fixed while firmware changes its behavior. A serial configuration interface writes words into the instruction memory, then releases the core to execute from address zero.</p>
-      <pre class="project-detail__code"><code>serial configuration input
-          │
-          ▼
-  program loader ──► 32 × 16 program memory
-                              │
-                              ▼
-                     protocol processor ──► 8 bidirectional pins
-                              ▲                       │
-                              └── status / result ◄── classifier</code></pre>
-      <p>The same fabricated chip can transmit a UART byte, generate an SPI transaction, detect an I²C START/STOP condition, or run a future protocol program without changing the RTL.</p>
-    </section>
-
-    <section class="project-detail__section">
-      <h2>The 16-instruction machine</h2>
-      <p>Each instruction is 16 bits: a 4-bit opcode identifies the operation and the remaining 12 bits carry operands such as a register number, pin mask, delay, or branch address.</p>
+      <h2>What changed from version 1</h2>
+      <p>The first version of this project was a small 16-instruction processor with 32 words of program memory, four registers, and a tiny signal classifier. It worked in simulation, but it had two problems. Each protocol step took several instructions, which limited how fast a protocol could run, and only one protocol could run at a time.</p>
+      <p>Version 2 removes the CPU. The table below shows the differences.</p>
       <table class="project-detail__table">
-        <thead><tr><th>Group</th><th>Instructions</th><th>Purpose</th></tr></thead>
+        <thead><tr><th></th><th>v1: protocol CPU</th><th>v2: SETL</th></tr></thead>
         <tbody>
-          <tr><td>Pin and timing</td><td><code>OUT</code>, <code>DIR</code>, <code>WAIT</code>, <code>WAIT_PIN</code></td><td>Drive pins, choose direction, and control exact timing.</td></tr>
-          <tr><td>Input and data</td><td><code>IN</code>, <code>LDI</code>, <code>ANDI</code>, <code>XORI</code>, <code>ADDI</code>, <code>SHL</code>, <code>SHR</code></td><td>Sample pins and transform small values.</td></tr>
-          <tr><td>Control flow</td><td><code>JMP</code>, <code>JZ</code>, <code>JNZ</code>, <code>NOP</code>, <code>HALT</code></td><td>Repeat, branch, and stop protocol programs.</td></tr>
+          <tr><td>Program model</td><td>16-instruction ISA, 32 × 16-bit words</td><td>64-bit state records, 512 words in SRAM</td></tr>
+          <tr><td>Concurrency</td><td>One program</td><td>Four lanes running at once</td></tr>
+          <tr><td>Protocols shown</td><td>UART TX, SPI, I²C START/STOP</td><td>17 programs, including CAN, USB low-speed, JTAG, SWD, and MODBUS</td></tr>
+          <tr><td>Verification</td><td>Directed tests, lint</td><td>Lockstep golden model, random co-simulation, formal proofs, gate-level simulation</td></tr>
+          <tr><td>Physical design</td><td>Generic synthesis only</td><td>Routed GDS, LVS clean, timing closed, precheck passed</td></tr>
         </tbody>
       </table>
-      <p>The processor advances one instruction at a time unless an instruction intentionally stalls it. Firmware can count clock cycles instead of relying on a scheduler or interrupt latency.</p>
     </section>
 
     <section class="project-detail__section">
-      <h2>Protocol firmware</h2>
-      <p>The repository includes an assembler and working examples that all execute on the same processor:</p>
+      <h2>How a state record works</h2>
+      <p>Each 64-bit word is one state. It says what to do when the lane enters the state, what to wait for, and which of two states to go to next.</p>
+      <pre class="project-detail__code"><code>entry action   drive or release pins, shift a bit, push or pop a byte,
+               load a timer or counter
+wait condition timer, pin level or edge, FIFO state, counter,
+               shift-register match
+successors     goto A if the condition holds, else goto B</code></pre>
+      <p>A UART transmitter is 4 records. An I²C controller with clock stretching is about 40. Nothing in the silicon knows any protocol. The hardware only provides a general set of parts: a 16-bit timer, an 8-bit counter, an 8-bit shift register, a stopwatch, a programmable CRC/LFSR, 4-deep FIFOs to the host, and a pin router that can make any output push-pull, open-drain, or inverted.</p>
+      <pre class="project-detail__code"><code>host SPI ──► registers / FIFOs / program memory
+               │
+   record memory 512 × 64 (two IHP 512×32 SRAM macros)
+               │  fetch only on a state change, in the lane's own slot
+   barrel: lane i owns the clocks where slot == i
+               │
+   lane: record register, timer, counter, shift register, stopwatch, FIFOs
+               │  4 output slots per lane
+   pin router (push-pull / open-drain / invert) ──► chip pins</code></pre>
+    </section>
+
+    <section class="project-detail__section">
+      <h2>Protocol programs</h2>
+      <p>Every protocol below is a program loaded after reset. None of them needed a protocol-specific hardware change.</p>
+      <table class="project-detail__table">
+        <thead><tr><th>Protocol</th><th>Records</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>UART TX / RX</td><td>4 / 5</td><td>Any baud rate</td></tr>
+          <tr><td>UART RX with auto-baud</td><td>13</td><td>Measures the start bit on chip and sets its own timing</td></tr>
+          <tr><td>SPI controller (modes 0–3) / target</td><td>6 + 6 / 12</td><td>Clock polarity is just a pin-inversion bit</td></tr>
+          <tr><td>I²C controller / target / sniffer</td><td>41 / 39 / 25</td><td>Clock stretching, repeated START, hardware address match</td></tr>
+          <tr><td>JTAG, SWD, PS/2, WS2812</td><td>8, 10, 6, 8</td><td>Debug ports, keyboard input, LED strips</td></tr>
+          <tr><td>MODBUS RTU TX / RX</td><td>12 + 12</td><td>CRC-16 generated and checked on chip</td></tr>
+          <tr><td>CAN 2.0A TX</td><td>89</td><td>Bit stuffing, CRC-15, and ACK slot on chip at 500 kbit/s</td></tr>
+          <tr><td>USB low-speed TX / RX</td><td>181 / 94</td><td>NRZI, bit stuffing, CRC-16, and clock recovery on chip</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="project-detail__section">
+      <h2>Things a fixed-function chip can't do</h2>
       <ul>
-        <li><strong>UART:</strong> transmit <code>0xA5</code> as an 8N1 frame at 1 Mbit/s from a 50 MHz clock.</li>
-        <li><strong>SPI:</strong> generate a mode-0 nibble transfer with explicit clock and data timing.</li>
-        <li><strong>I²C:</strong> produce and detect START/STOP behavior through open-drain-style pin direction control.</li>
+        <li><strong>Learn, then impersonate.</strong> One lane sniffs a microcontroller talking to an I²C sensor. The host learns a model of the sensor from the capture. The sensor is unplugged, the chip is reprogrammed as that sensor, and the microcontroller gets the same answers.</li>
+        <li><strong>Learn timing on chip.</strong> The auto-baud receiver learns any baud rate from one calibration character.</li>
+        <li><strong>Play both roles at once.</strong> Lane 0 is an I²C controller and lane 1 is an I²C target on the same pins, talking to each other through the chip's own pads.</li>
+        <li><strong>Chain lanes.</strong> A lane can read another lane's pins and flags, so a UART TX lane can feed a UART RX lane.</li>
       </ul>
     </section>
 
     <section class="project-detail__section">
-      <h2>Tiny signal classifier</h2>
-      <p>This is a small ML-inspired extension, not a general AI accelerator. Over a 32-cycle window it extracts four features—the transition and high-cycle counts of pins 0 and 1—then computes a signed linear score from four INT8 weights and a signed 16-bit bias. One time-multiplexed multiplier keeps the hardware compact.</p>
-      <pre class="project-detail__code"><code>score = bias + w₀x₀ + w₁x₁ + w₂x₂ + w₃x₃
-class = 1 when score ≥ 0</code></pre>
-      <p>Firmware can read the result through processor input bit 7 and branch on it. This lets the protocol engine react to a learned threshold over signal behavior while keeping every parameter programmable.</p>
-    </section>
-
-    <section class="project-detail__section">
-      <h2>Verification and synthesis</h2>
+      <h2>Verification</h2>
       <ul>
-        <li>Self-checking processor tests exercise all 16 opcodes, branches, deterministic waits, pin direction, sampling, and halt behavior.</li>
-        <li>Firmware-level tests validate the UART, SPI, and I²C programs through the integrated processor.</li>
-        <li>Classifier tests cover feature capture, signed arithmetic, programmable parameters, and the CPU-visible result.</li>
-        <li>Verilator lint and the complete RTL regression pass in GitHub Actions.</li>
-        <li>Yosys completes generic synthesis at approximately 3,088 cells before technology mapping.</li>
+        <li><strong>Lockstep golden model:</strong> a cycle-accurate Python model runs beside the RTL in every test, and every output and lane register is compared on every clock.</li>
+        <li><strong>Independent protocol models:</strong> 19 directed tests drive the chip against test benches written from the protocol specs, including an I²C EEPROM, a JTAG TAP, an SWD debug port, a CAN receiver, and a USB decoder.</li>
+        <li><strong>Random co-simulation:</strong> random programs, pins, and host traffic over 16 seeds and about 850,000 clocks, with zero mismatches.</li>
+        <li><strong>Formal proofs:</strong> an unbounded proof that the barrel never stalls a lane for any program and any host traffic, plus bounded proofs of the UART, SPI, and I²C programs running on the real lane RTL.</li>
+        <li><strong>Gate level:</strong> all 19 directed tests pass on the routed netlist with the IHP SRAM macro models.</li>
       </ul>
-      <p class="plain-note"><strong>What this proves:</strong> the logical design and its tests are working. It does not yet prove routed timing, DRC/LVS cleanliness, or tapeout readiness.</p>
     </section>
 
     <section class="project-detail__section">
-      <h2>FPGA precursor</h2>
-      <p>Before the full processor, two smaller timing blocks were fitted for an Intel Cyclone V <code>5CSEMA5F31C6</code> in Quartus Prime Lite 25.1. Both passed setup and hold timing against a 10 ns clock constraint at the slow 1100 mV, 85 °C corner.</p>
+      <h2>Physical design</h2>
       <table class="project-detail__table">
-        <thead><tr><th>Block</th><th>Logic</th><th>Registers</th><th>Fmax</th></tr></thead>
+        <thead><tr><th>Metric</th><th>Result</th></tr></thead>
         <tbody>
-          <tr><td>Programmable pin generator</td><td>11 ALMs</td><td>7</td><td>185.91 MHz</td></tr>
-          <tr><td>Fixed UART transmitter</td><td>32 ALMs</td><td>40</td><td>148.48 MHz</td></tr>
+          <tr><td>Process</td><td>IHP SG13CMOS5L via Tiny Tapeout, 8×4 tiles</td></tr>
+          <tr><td>Logic</td><td>About 9k standard cells (≈0.15 mm²) plus 2 × 0.08 mm² SRAM</td></tr>
+          <tr><td>Utilisation</td><td>24.7% of the 8×4 area</td></tr>
+          <tr><td>Timing</td><td>No setup or hold violations at any corner at 30 ns (33 MHz)</td></tr>
+          <tr><td>Sign-off</td><td>Routing DRC clean, LVS clean, Tiny Tapeout precheck passed</td></tr>
         </tbody>
       </table>
-      <p>These results established the timing model; the current programmable ASIC RTL is a later and substantially larger design.</p>
+      <p>Getting there took four full CI runs. The first build had a clean LVS but 230k Magic DRC errors from inside the SRAM macro and failing setup at the slow corner. The fixes were switching to KLayout DRC with the CMOS5L deck, adding timing repair after global routing, lowering placement density to 45%, and relaxing the clock for a first clean sign-off. A 48 MHz trial was clean except for setup at the slow corner (1.08 V, 125 °C).</p>
+      <p class="plain-note"><strong>What this proves:</strong> the chip has a complete, sign-off-clean layout and the routed netlist behaves correctly. It does not prove silicon. Pad timing and the SRAM power scheme are still unproven on this process until chips come back.</p>
     </section>
 
     <section class="project-detail__section">
       <h2>What comes next</h2>
-      <p>The RTL is intentionally staying stable while the FPGA research continues separately. When this project returns to the tapeout track, the next work is technology mapping into the official IHP flow, floorplanning, placement and routing, extracted timing, DRC/LVS, and gate-level verification.</p>
-      <p>Keeping that distinction visible matters: “RTL complete” means the programmed behavior is implemented and verified, while “tapeout ready” requires a second physical-design proof.</p>
+      <ul>
+        <li><strong>Faster clock:</strong> shorten the critical path, for example by registering every lane output before the pads, so the chip signs off at 48 or 60 MHz for exact USB low-speed timing.</li>
+        <li><strong>USB testing:</strong> test the receiver against stimulus with jitter and frequency offset, then against a real host.</li>
+        <li><strong>Stronger proofs:</strong> coverage-directed random programs and unbounded formal proofs of the protocol programs.</li>
+        <li><strong>Bring-up:</strong> run the RP2350 host driver on the Tiny Tapeout demo board.</li>
+      </ul>
     </section>
 
     <div class="project-detail__back project-detail__back--bottom"><a href="index.html#projects" class="btn btn-ghost">← Back to Projects</a></div>

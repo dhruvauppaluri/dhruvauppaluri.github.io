@@ -73,9 +73,9 @@
               <span class="recent-work-card__link">View details →</span>
             </a>
             <a href="project-jane-street-asic.html" class="recent-work-card">
-              <span class="recent-work-card__meta">2026 · RTL complete</span>
-              <h3 class="recent-work-card__title">Programmable Protocol Emulator ASIC</h3>
-              <p class="recent-work-card__desc">A loadable 16-instruction processor that expresses UART, SPI, I²C, and future wire protocols as firmware, with a tiny ML-inspired signal classifier alongside it.</p>
+              <span class="recent-work-card__meta">2026 · GDS complete</span>
+              <h3 class="recent-work-card__title">SETL Protocol Emulator ASIC</h3>
+              <p class="recent-work-card__desc">A protocol emulator with no CPU: protocols are state graphs in on-chip SRAM, run by four deterministic lanes. UART through CAN and USB low-speed, with a routed, sign-off-clean layout.</p>
               <span class="recent-work-card__link">View details →</span>
             </a>
             <a href="project-malleable-fpga-ai.html" class="recent-work-card">
@@ -183,11 +183,11 @@
         <article class="project-card">
           <div class="project-meta">
             <span class="project-year">2026</span>
-            <span class="project-tags">SystemVerilog · ASIC · Tiny Tapeout · IHP 130 nm · FPGA · Open-source RTL</span>
+            <span class="project-tags">Verilog · ASIC · Tiny Tapeout · IHP 130 nm · Formal verification · Open-source RTL</span>
           </div>
-          <h3 class="project-title">Programmable Protocol Emulator ASIC — Jane Street Challenge</h3>
+          <h3 class="project-title">SETL Protocol Emulator ASIC — Jane Street Challenge</h3>
           <p class="project-desc">
-            Instead of hard-wiring separate UART, SPI, and I²C peripherals, I built a small processor that executes protocol firmware with deterministic pin timing. The current RTL has a serially loadable 32-word program memory, four registers, eight bidirectional pins, a 16-instruction ISA, and a tiny programmable classifier for signal activity. The full regression, lint, and generic synthesis pass; physical tapeout sign-off is deliberately a later milestone.
+            Version 2 removes the CPU. Protocols are compiled into 64-bit state records stored in two IHP SRAM macros, and four lanes run them at once on a deterministic barrel that is formally proven never to stall. 17 programs cover UART, SPI, I²C, JTAG, SWD, MODBUS, CAN, and USB low-speed. The routed GDS passes the Tiny Tapeout precheck with clean LVS and timing at 33 MHz, and all 19 tests pass at gate level.
           </p>
           <a href="project-jane-street-asic.html" class="project-link">View details →</a>
         </article>
