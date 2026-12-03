@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Neurosig: spike detection on a Cyclone V FPGA, localization on held-out Neuropixels recordings, and a transformer decoder pretrained across 105 mice." />
+  <title>Neurosig — Neural Signal Processing | Dhruva Uppaluri</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <header class="header">
+    <a href="index.html#top" class="logo">&lt;/&gt;</a>
+    <nav class="nav">
+      <a href="index.html#about">About</a>
+      <a href="index.html#skills">Skills</a>
+      <a href="index.html#projects">Projects</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+    <button class="menu-btn" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <main class="project-detail">
+    <div class="project-detail__back">
+      <a href="index.html#projects" class="project-link">← Back to Projects</a>
+    </div>
+
+    <header class="project-detail__header">
+      <span class="project-detail__meta">2026 · In progress · SystemVerilog · Python · Cyclone V · Neuropixels</span>
+      <h1 class="project-detail__title">Neurosig — Neural Signal Processing</h1>
+      <p class="project-detail__subtitle">A spike detection pipeline that runs on an FPGA and matches its software model exactly, with localization and decoding tested in software on real Neuropixels recordings.</p>
+      <div class="project-detail__actions">
+        <a href="https://github.com/dhruvauppaluri/Neurosig" class="btn btn-primary">View source</a>
+        <a href="https://github.com/dhruvauppaluri/Neurosig/blob/main/SHOWCASE.md" class="btn btn-ghost">Full showcase</a>
+      </div>
+    </header>
+
+    <section class="project-detail__section">
+      <h2>Overview</h2>
+      <ul>
+        <li><strong>On the FPGA:</strong> 32-channel bandpass filter, 6σ threshold detector, and event merge on a Terasic C5G (Cyclone V).</li>
+        <li><strong>In RTL, not on the board:</strong> a linear spike-count decoder, simulated and formally proved.</li>
+        <li><strong>Software only:</strong> a better detector for real recordings (frozen as an integer spec), five localization methods, and the transformer decoder.</li>
+        <li><strong>How it is tested:</strong> rules are written before each run, and a “locked” data set is evaluated once. On real recordings the spike sorter is a reference, not ground truth.</li>
+      </ul>
+    </section>
+
+    <section class="project-detail__section">
+      <h2>The hardware matches the software</h2>
+      <figure class="project-detail__figure"><a href="neurosig-hw-matches-sw.png"><img src="neurosig-hw-matches-sw.png" alt="Nine spike events from Python, Verilator and the C5G board, with timing error against ground truth" loading="lazy" /></a><figcaption>One seeded, simulated 1-second recording with 32 channels. Python, the RTL simulation, and the board give the same nine events, each within one sample of the true spike time.</figcaption></figure>
+      <p>The design meets timing at 50 MHz with 5.050 ns of slack and uses 15,097 ALMs, 52% of the device. The first full build reached only 2.84 MHz, because the event merger had 338 logic levels. Clocking the merger and pipelining the filter closed it.</p>
+      <figure class="project-detail__figure"><a href="neurosig-timing-closure.png"><img src="neurosig-timing-closure.png" alt="Worst setup slack across successive C5G builds" loading="lazy" /></a><figcaption>Four of six builds failed timing before the merger and filter changes closed it.</figcaption></figure>
+      <p>Playback to the board went over JTAG and was far slower than real time. Only the on-chip feed rate was measured.</p>
+    </section>
+
+    <section class="project-detail__section">
+      <h2>Detection on real recordings</h2>
+      <figure class="project-detail__figure"><a href="neurosig-detection-f1.png"><img src="neurosig-detection-f1.png" alt="F1 against the spike sorter on the locked sessions, with the chance level" loading="lazy" /></a><figcaption>Four held-out IBL insertions, evaluated once. F1 against the spike sorter is 0.498, with a chance level of 0.17.</figcaption></figure>
+      <p>The integer version scores 0.4976, so quantization costs almost nothing. This detector has no RTL yet, and it misses most spikes at 3–4σ.</p>
+    </section>
+
+    <section class="project-detail__section">
+      <h2>Localization</h2>
+      <figure class="project-detail__figure"><a href="neurosig-localization-il.png"><img src="neurosig-localization-il.png" alt="Within-unit spread for four localization methods on sessions I to L, next to the null control" loading="lazy" /></a><figcaption>Repeated spikes from one neuron land within about 20–25 µm of each other. Events with no spike scatter by about 73–80 µm.</figcaption></figure>
+      <p>The most useful result was a control. An early version looked very stable, but events with no spike in them looked just as stable. The stability came from fixed channel offsets. I marked the earlier numbers unvalidated and made baseline subtraction mandatory.</p>
+      <figure class="project-detail__figure"><a href="neurosig-offset-artifact.png"><img src="neurosig-offset-artifact.png" alt="Raw path versus baseline-subtracted path, real versus null events" loading="lazy" /></a><figcaption>Before and after baseline subtraction, on development sessions.</figcaption></figure>
+      <figure class="project-detail__figure"><a href="neurosig-pooling.png"><img src="neurosig-pooling.png" alt="Disagreement between disjoint pools as more spikes are pooled per unit" loading="lazy" /></a><figcaption>Averaging spikes from the same neuron cuts disagreement by 61% at 5 spikes and 90% at 50. This is offline and uses sorter labels.</figcaption></figure>
+      <p class="plain-note"><strong>Stability is not accuracy.</strong> Real recordings have no independent ground truth for neuron position. On biophysical simulations it was not designed for, the tightest method was biased by 45–58 µm.</p>
+    </section>
+
+    <section class="project-detail__section">
+      <h2>Decoding across mice</h2>
+      <p>Every mouse gives a different set of neurons, so a decoder normally starts from zero each time. I pretrained a 14.4M-parameter transformer on 141 public Allen Institute sessions from 105 mice, then froze it. A new mouse fits only a small read-in layer. The table shows balanced accuracy on 81-way stimulus position in 16 locked mice (chance is about 0.012).</p>
+      <table class="project-detail__table">
+        <thead><tr><th>Calibration trials per class</th><th>From scratch</th><th>Pretrained</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>0.158</td><td>0.400</td></tr>
+          <tr><td>2</td><td>0.213</td><td>0.447</td></tr>
+          <tr><td>5</td><td>0.295</td><td>0.488</td></tr>
+          <tr><td>10</td><td>0.360</td><td>0.508</td></tr>
+          <tr><td>20</td><td>0.422</td><td>0.517</td></tr>
+        </tbody>
+      </table>
+      <p>Pretraining does not help on easy tasks. On 8 natural images with 1 trial, the from-scratch decoder is ahead, 0.847 to 0.809. The test mice were new, but their stimuli also appeared in pretraining. A follow-up with held-out positions is in training and has no results yet.</p>
+      <p>This work is software only and is on a branch: <a href="https://github.com/dhruvauppaluri/Neurosig/blob/phase16-detect-decode/MODEL.md" class="project-link">model overview</a> and <a href="https://github.com/dhruvauppaluri/Neurosig/blob/phase16-detect-decode/reports/phase17/scale-results.md" class="project-link">locked results</a>.</p>
+    </section>
+
+    <section class="project-detail__section">
+      <h2>What comes next</h2>
+      <ul>
+        <li>Put the better detector into RTL, starting with median common-average referencing.</li>
+        <li>Add an integer center-of-mass localizer on chip.</li>
+        <li>Finish the held-out-position decoder test.</li>
+      </ul>
+    </section>
+
+    <div class="project-detail__back project-detail__back--bottom">
+      <a href="index.html#projects" class="btn btn-ghost">← Back to Projects</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>© <span id="year"></span> — <a href="index.html#top" class="contact-link">Portfolio</a></p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

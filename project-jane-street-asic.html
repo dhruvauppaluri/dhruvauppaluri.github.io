@@ -31,7 +31,7 @@
 
     <section class="project-detail__section">
       <h2>The layout</h2>
-      <figure class="project-detail__figure"><a href="jane-street-asic-gds.jpg"><img src="jane-street-asic-gds.jpg" alt="GDS layout render of the SETL chip: two SRAM macros on the left edge and a field of standard-cell logic filling the rest of the 8 by 4 tile area" /></a><figcaption>The final GDS from Tiny Tapeout CI. The two blocks on the left are the IHP 512×32 SRAM macros that hold the protocol programs. The logic to their right is about 9,000 standard cells for the lanes, pin router, and host interface. The design uses 24.7% of the 8×4 tile area.</figcaption></figure>
+      <figure class="project-detail__figure"><a href="jane-street-asic-gds.jpg"><img src="jane-street-asic-gds.jpg" alt="GDS layout render of the SETL chip: two SRAM macros on the left edge and a field of standard-cell logic filling the rest of the 8 by 4 tile area" /></a><figcaption>GDS from the earlier 33 MHz Tiny Tapeout build. The 48 MHz submission build is not pictured. The two blocks on the left are the IHP 512×32 SRAM macros that hold the protocol programs. The logic to their right is about 9,000 standard cells for the lanes, pin router, and host interface. This build uses 24.7% of the 8×4 tile area.</figcaption></figure>
     </section>
 
     <section class="project-detail__section">
@@ -39,10 +39,10 @@
       <p>The challenge asks for a general-purpose protocol emulator: one chip that can still run protocols it wasn't designed for after it is fabricated. Most entries put a small CPU on the chip and run protocols in software, so each protocol step costs several instructions. SETL (Sparse Event-Transition Lanes) stores the protocol as the state machine itself, so each step is one state change.</p>
       <ul>
         <li><strong>Builder:</strong> Dhruva Uppaluri.</li>
-        <li><strong>Current status:</strong> GDS complete. The Tiny Tapeout precheck passes, LVS is clean, there are no setup or hold violations at any corner at 33 MHz, and all 19 directed tests pass on the routed gate-level netlist.</li>
+        <li><strong>Current status:</strong> GDS complete. The Tiny Tapeout precheck passes, LVS is clean, there are no setup or hold violations at any corner at 48 MHz, and all 23 directed tests pass on the routed gate-level netlist.</li>
         <li><strong>Memory:</strong> 512 × 64-bit state records in two IHP SRAM macros.</li>
         <li><strong>Execution:</strong> four lanes on a deterministic barrel. Every lane can change state on every one of its ticks, and no lane can stall another.</li>
-        <li><strong>Remaining:</strong> a faster signed-off clock, then bring-up on the demo board once silicon exists. Submission deadline is January 18, 2027.</li>
+        <li><strong>Remaining:</strong> more USB testing, then bring-up on the demo board once silicon exists. Submission deadline is January 18, 2027.</li>
       </ul>
       <p class="plain-note"><strong>Independent project:</strong> this work responds to the public competition brief and is not affiliated with or endorsed by Jane Street.</p>
     </section>
@@ -56,7 +56,7 @@
         <tbody>
           <tr><td>Program model</td><td>16-instruction ISA, 32 × 16-bit words</td><td>64-bit state records, 512 words in SRAM</td></tr>
           <tr><td>Concurrency</td><td>One program</td><td>Four lanes running at once</td></tr>
-          <tr><td>Protocols shown</td><td>UART TX, SPI, I²C START/STOP</td><td>17 programs, including CAN, USB low-speed, JTAG, SWD, and MODBUS</td></tr>
+          <tr><td>Protocols shown</td><td>UART TX, SPI, I²C START/STOP</td><td>17+ programs, including CAN, USB low-speed, JTAG, SWD, and MODBUS</td></tr>
           <tr><td>Verification</td><td>Directed tests, lint</td><td>Lockstep golden model, random co-simulation, formal proofs, gate-level simulation</td></tr>
           <tr><td>Physical design</td><td>Generic synthesis only</td><td>Routed GDS, LVS clean, timing closed, precheck passed</td></tr>
         </tbody>
@@ -71,7 +71,7 @@
 wait condition timer, pin level or edge, FIFO state, counter,
                shift-register match
 successors     goto A if the condition holds, else goto B</code></pre>
-      <p>A UART transmitter is 4 records. An I²C controller with clock stretching is about 40. Nothing in the silicon knows any protocol. The hardware only provides a general set of parts: a 16-bit timer, an 8-bit counter, an 8-bit shift register, a stopwatch, a programmable CRC/LFSR, 4-deep FIFOs to the host, and a pin router that can make any output push-pull, open-drain, or inverted.</p>
+      <p>A UART transmitter is 4 records. An I²C controller with clock stretching is about 40. Nothing in the silicon knows any protocol. The hardware only provides a general set of parts: a 16-bit timer, an 8-bit counter, an 8-bit shift register, a stopwatch, a programmable CRC/LFSR, 16-deep FIFOs to the host, and a pin router that can make any output push-pull, open-drain, or inverted.</p>
       <pre class="project-detail__code"><code>host SPI ──► registers / FIFOs / program memory
                │
    record memory 512 × 64 (two IHP 512×32 SRAM macros)
@@ -92,11 +92,11 @@ successors     goto A if the condition holds, else goto B</code></pre>
           <tr><td>UART TX / RX</td><td>4 / 5</td><td>Any baud rate</td></tr>
           <tr><td>UART RX with auto-baud</td><td>13</td><td>Measures the start bit on chip and sets its own timing</td></tr>
           <tr><td>SPI controller (modes 0–3) / target</td><td>6 + 6 / 12</td><td>Clock polarity is just a pin-inversion bit</td></tr>
-          <tr><td>I²C controller / target / sniffer</td><td>41 / 39 / 25</td><td>Clock stretching, repeated START, hardware address match</td></tr>
+          <tr><td>I²C controller / target / sniffer</td><td>41 / 43 / 27</td><td>Clock stretching, repeated START, hardware address match</td></tr>
           <tr><td>JTAG, SWD, PS/2, WS2812</td><td>8, 10, 6, 8</td><td>Debug ports, keyboard input, LED strips</td></tr>
           <tr><td>MODBUS RTU TX / RX</td><td>12 + 12</td><td>CRC-16 generated and checked on chip</td></tr>
           <tr><td>CAN 2.0A TX</td><td>89</td><td>Bit stuffing, CRC-15, and ACK slot on chip at 500 kbit/s</td></tr>
-          <tr><td>USB low-speed TX / RX</td><td>181 / 94</td><td>NRZI, bit stuffing, CRC-16, and clock recovery on chip</td></tr>
+          <tr><td>USB low-speed TX / RX</td><td>181 / 94</td><td>NRZI, bit stuffing, CRC-16, and clock recovery on chip; exactly 1.5 Mb/s at 48 MHz</td></tr>
         </tbody>
       </table>
     </section>
@@ -104,7 +104,7 @@ successors     goto A if the condition holds, else goto B</code></pre>
     <section class="project-detail__section">
       <h2>Things a fixed-function chip can't do</h2>
       <ul>
-        <li><strong>Learn, then impersonate.</strong> One lane sniffs a microcontroller talking to an I²C sensor. The host learns a model of the sensor from the capture. The sensor is unplugged, the chip is reprogrammed as that sensor, and the microcontroller gets the same answers.</li>
+        <li><strong>Learn, then impersonate.</strong> One lane sniffs a microcontroller talking to an I²C sensor. The host learns a model of the sensor from the capture. The sensor is unplugged, the chip is reprogrammed as that sensor, and the microcontroller gets the same answers. In simulation it also answers a held-out session from a second controller.</li>
         <li><strong>Learn timing on chip.</strong> The auto-baud receiver learns any baud rate from one calibration character.</li>
         <li><strong>Play both roles at once.</strong> Lane 0 is an I²C controller and lane 1 is an I²C target on the same pins, talking to each other through the chip's own pads.</li>
         <li><strong>Chain lanes.</strong> A lane can read another lane's pins and flags, so a UART TX lane can feed a UART RX lane.</li>
@@ -115,10 +115,10 @@ successors     goto A if the condition holds, else goto B</code></pre>
       <h2>Verification</h2>
       <ul>
         <li><strong>Lockstep golden model:</strong> a cycle-accurate Python model runs beside the RTL in every test, and every output and lane register is compared on every clock.</li>
-        <li><strong>Independent protocol models:</strong> 19 directed tests drive the chip against test benches written from the protocol specs, including an I²C EEPROM, a JTAG TAP, an SWD debug port, a CAN receiver, and a USB decoder.</li>
+        <li><strong>Independent protocol models:</strong> 23 directed tests drive the chip against test benches written from the protocol specs, including an I²C EEPROM, a JTAG TAP, an SWD debug port, a CAN receiver, and a USB decoder.</li>
         <li><strong>Random co-simulation:</strong> random programs, pins, and host traffic over 16 seeds and about 850,000 clocks, with zero mismatches.</li>
         <li><strong>Formal proofs:</strong> an unbounded proof that the barrel never stalls a lane for any program and any host traffic, plus bounded proofs of the UART, SPI, and I²C programs running on the real lane RTL.</li>
-        <li><strong>Gate level:</strong> all 19 directed tests pass on the routed netlist with the IHP SRAM macro models.</li>
+        <li><strong>Gate level:</strong> all 23 directed tests pass on the routed 48 MHz netlist with the IHP SRAM macro models.</li>
       </ul>
     </section>
 
@@ -129,19 +129,18 @@ successors     goto A if the condition holds, else goto B</code></pre>
         <tbody>
           <tr><td>Process</td><td>IHP SG13CMOS5L via Tiny Tapeout, 8×4 tiles</td></tr>
           <tr><td>Logic</td><td>About 9k standard cells (≈0.15 mm²) plus 2 × 0.08 mm² SRAM</td></tr>
-          <tr><td>Utilisation</td><td>24.7% of the 8×4 area</td></tr>
-          <tr><td>Timing</td><td>No setup or hold violations at any corner at 30 ns (33 MHz)</td></tr>
+          <tr><td>Utilisation</td><td>24.7% of the 8×4 area (33 MHz build)</td></tr>
+          <tr><td>Timing</td><td>No setup or hold violations at any corner at 20.8 ns (48 MHz); slow-corner setup slack is +1.02 ns</td></tr>
           <tr><td>Sign-off</td><td>Routing DRC clean, LVS clean, Tiny Tapeout precheck passed</td></tr>
         </tbody>
       </table>
-      <p>Getting there took four full CI runs. The first build had a clean LVS but 230k Magic DRC errors from inside the SRAM macro and failing setup at the slow corner. The fixes were switching to KLayout DRC with the CMOS5L deck, adding timing repair after global routing, lowering placement density to 45%, and relaxing the clock for a first clean sign-off. A 48 MHz trial was clean except for setup at the slow corner (1.08 V, 125 °C).</p>
+      <p>The first clean sign-off took several CI runs. The first build had a clean LVS but 230k Magic DRC errors from inside the SRAM macro and failing setup at the slow corner. The fixes were switching to KLayout DRC with the CMOS5L deck, adding timing repair after global routing, lowering placement density to 45%, and relaxing the clock for a first clean sign-off. To reach 48 MHz, I registered every lane output before its pad, sped up the branch-condition logic, lowered placement density to 38%, and widened the SRAM halos. The 33 MHz version stays as a fallback.</p>
       <p class="plain-note"><strong>What this proves:</strong> the chip has a complete, sign-off-clean layout and the routed netlist behaves correctly. It does not prove silicon. Pad timing and the SRAM power scheme are still unproven on this process until chips come back.</p>
     </section>
 
     <section class="project-detail__section">
       <h2>What comes next</h2>
       <ul>
-        <li><strong>Faster clock:</strong> shorten the critical path, for example by registering every lane output before the pads, so the chip signs off at 48 or 60 MHz for exact USB low-speed timing.</li>
         <li><strong>USB testing:</strong> test the receiver against stimulus with jitter and frequency offset, then against a real host.</li>
         <li><strong>Stronger proofs:</strong> coverage-directed random programs and unbounded formal proofs of the protocol programs.</li>
         <li><strong>Bring-up:</strong> run the RP2350 host driver on the Tiny Tapeout demo board.</li>
