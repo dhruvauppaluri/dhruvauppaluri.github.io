@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Electrical Engineering — Dhruva Uppaluri. Hardware, embedded, and projects built to learn." />
-  <title>Dhruva Uppaluri | Electrical Engineering</title>
+  <meta name="description" content="Dhruva Uppaluri, electrical engineering student at UC Santa Cruz focused on chip design: RTL, verification and timing closure, from FPGA prototypes to ASIC layout." />
+  <title>Dhruva Uppaluri | Chip Design</title>
   <script>document.documentElement.classList.add("js");</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,21 +31,21 @@
       <div class="hero-media" role="img" aria-label="Routed GDS layout of the SETL protocol emulator ASIC"></div>
       <div class="hero-inner">
         <div class="hero-copy">
-          <span class="hero-kicker" data-reveal>Electrical Engineering</span>
+          <span class="hero-kicker" data-reveal>Electrical Engineering · Chip Design</span>
           <h1 class="hero-title hero-title--name reveal-lines" data-reveal-lines>
             <span class="line"><span style="--i:0">Dhruva</span></span>
             <span class="line"><span style="--i:1">Uppaluri</span></span>
           </h1>
-          <p class="hero-subtitle" data-reveal style="--reveal-delay:.35s">I learn by building: hardware, embedded systems, robotics, and chip design.</p>
+          <p class="hero-subtitle" data-reveal style="--reveal-delay:.35s">I design and verify digital hardware, from RTL to a signed-off ASIC layout.</p>
           <div class="hero-cta" data-reveal style="--reveal-delay:.45s">
             <a href="#projects" class="btn btn-primary btn--light">View Projects <span class="arrow" aria-hidden="true">→</span></a>
             <a href="#contact" class="btn btn-ghost btn--light">Get in Touch</a>
           </div>
         </div>
         <div class="hero-stamp" aria-label="Engineer status summary" data-reveal style="--reveal-delay:.55s">
-          <div class="hero-stamp__row"><span>ROLE</span><span>Electrical Engineering</span></div>
-          <div class="hero-stamp__row"><span>SEEKING</span><span>Summer 2027 Internship</span></div>
-          <div class="hero-stamp__row"><span>FOCUS</span><span>Hardware / Robotics / Chip Design</span></div>
+          <div class="hero-stamp__row"><span>ROLE</span><span>EE student, UC Santa Cruz</span></div>
+          <div class="hero-stamp__row"><span>SEEKING</span><span>Summer 2027 chip design internship</span></div>
+          <div class="hero-stamp__row"><span>FOCUS</span><span>ASIC / RTL / Verification / FPGA</span></div>
           <div class="hero-stamp__row"><span>STATUS</span><span class="hero-stamp__status">Open to roles</span></div>
         </div>
       </div>
@@ -57,7 +57,7 @@
       <h2 class="section-title" data-reveal>About</h2>
       <div class="section-body">
         <p class="about-intro" data-reveal>
-          I’m an electrical engineering student who learns by building. I make hardware, embedded systems, and robotics projects, then document what worked, what failed, and what I changed.
+          I’m an electrical engineering student at UC Santa Cruz focused on chip design. I write RTL, verify it against reference models and formal proofs, and take it through synthesis and timing closure, both on FPGAs and in a signed-off ASIC layout for Tiny Tapeout. I learn by building, then document what worked, what failed, and what I changed.
         </p>
       </div>
     </section>
@@ -69,16 +69,7 @@
         <span class="recent-work__label" data-reveal>03 selected</span>
       </div>
       <div class="recent-work-grid">
-        <a href="project-neurosig.html" class="recent-work-card" data-reveal>
-          <div class="recent-work-card__media">
-            <img src="neurosig-hw-matches-sw.png" alt="Neurosig figure comparing FPGA spike detections with the software model" loading="lazy" />
-          </div>
-          <span class="recent-work-card__meta">2026 · In progress</span>
-          <h3 class="recent-work-card__title">Neurosig — Neural Signal Processing</h3>
-          <p class="recent-work-card__desc">Spike detection on a Cyclone V FPGA that matches its software model exactly, plus localization and a cross-mouse transformer decoder tested on real Neuropixels recordings.</p>
-          <span class="recent-work-card__link project-link">View details <span class="arrow" aria-hidden="true">→</span></span>
-        </a>
-        <a href="project-jane-street-asic.html" class="recent-work-card" data-reveal style="--reveal-delay:.1s">
+        <a href="project-jane-street-asic.html" class="recent-work-card" data-reveal>
           <div class="recent-work-card__media">
             <img src="jane-street-asic-gds.jpg" alt="Routed GDS layout of the SETL ASIC with two SRAM macros on the left" loading="lazy" />
           </div>
@@ -87,13 +78,22 @@
           <p class="recent-work-card__desc">A protocol emulator with no CPU: protocols are state graphs in on-chip SRAM, run by four deterministic lanes. UART through CAN and USB low-speed, with a routed layout that signs off at 48 MHz.</p>
           <span class="recent-work-card__link project-link">View details <span class="arrow" aria-hidden="true">→</span></span>
         </a>
-        <a href="project-malleable-fpga-ai.html" class="recent-work-card" data-reveal style="--reveal-delay:.2s">
+        <a href="project-malleable-fpga-ai.html" class="recent-work-card" data-reveal style="--reveal-delay:.1s">
           <div class="recent-work-card__media">
             <div class="media-pattern" aria-hidden="true"></div>
           </div>
           <span class="recent-work-card__meta">2026 · In progress</span>
           <h3 class="recent-work-card__title">Malleable FPGA AI</h3>
-          <p class="recent-work-card__desc">A transformer inference accelerator with its own RTL and compiler. In RTL simulation, it is 6.2× faster to the first token than its earlier staged design.</p>
+          <p class="recent-work-card__desc">A transformer inference accelerator with its own RTL and compiler. In RTL simulation, it is 5.4× faster to the first token than its earlier staged design.</p>
+          <span class="recent-work-card__link project-link">View details <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+        <a href="project-neurosig.html" class="recent-work-card" data-reveal style="--reveal-delay:.2s">
+          <div class="recent-work-card__media">
+            <img src="neurosig-hw-matches-sw.png" alt="Neurosig figure comparing FPGA spike detections with the software model" loading="lazy" />
+          </div>
+          <span class="recent-work-card__meta">2026 · In progress</span>
+          <h3 class="recent-work-card__title">Neurosig — Neural Signal Processing</h3>
+          <p class="recent-work-card__desc">Spike detection on a Cyclone V FPGA that matches its software model exactly, plus localization and a cross-mouse transformer decoder tested on real Neuropixels recordings.</p>
           <span class="recent-work-card__link project-link">View details <span class="arrow" aria-hidden="true">→</span></span>
         </a>
       </div>
@@ -105,15 +105,76 @@
       <div class="skills-table">
         <div class="skills-row" data-reveal>
           <div class="skills-row__label">
-            <span class="skills-row__code">[EQUIP]</span>
-            <h3>Equipment</h3>
+            <span class="skills-row__code">[ASIC]</span>
+            <h3>Chip Design</h3>
           </div>
           <ul class="skills-row__tags">
-            <li>Power supply</li>
-            <li>Oscilloscope</li>
-            <li>Digital multimeter (rail &amp; load probing)</li>
-            <li>Soldering</li>
-            <li>Breadboard prototyping</li>
+            <li>SystemVerilog / Verilog RTL</li>
+            <li>RTL-to-GDS (LibreLane, IHP 130 nm)</li>
+            <li>Multi-corner timing closure</li>
+            <li>DRC / LVS sign-off</li>
+            <li>Gate-level simulation</li>
+            <li>SRAM macro integration</li>
+          </ul>
+        </div>
+        <div class="skills-row" data-reveal>
+          <div class="skills-row__label">
+            <span class="skills-row__code">[VERIF]</span>
+            <h3>Verification</h3>
+          </div>
+          <ul class="skills-row__tags">
+            <li>SystemVerilog Assertions (SVA)</li>
+            <li>Formal proofs (SymbiYosys, k-induction)</li>
+            <li>cocotb</li>
+            <li>Constrained-random co-simulation</li>
+            <li>Cycle-accurate Python reference models</li>
+            <li>Verilator</li>
+            <li>ModelSim</li>
+          </ul>
+        </div>
+        <div class="skills-row" data-reveal>
+          <div class="skills-row__label">
+            <span class="skills-row__code">[FPGA]</span>
+            <h3>FPGA</h3>
+          </div>
+          <ul class="skills-row__tags">
+            <li>Altera Cyclone V</li>
+            <li>AMD Virtex UltraScale+ (VU47P target)</li>
+            <li>Altera Quartus</li>
+            <li>Xilinx Vivado</li>
+            <li>Yosys / nextpnr / GHDL</li>
+            <li>AXI</li>
+            <li>Fixed-point DSP</li>
+          </ul>
+        </div>
+        <div class="skills-row" data-reveal>
+          <div class="skills-row__label">
+            <span class="skills-row__code">[PROG]</span>
+            <h3>Programming</h3>
+          </div>
+          <ul class="skills-row__tags">
+            <li>SystemVerilog</li>
+            <li>Verilog</li>
+            <li>VHDL</li>
+            <li>Python</li>
+            <li>C++</li>
+            <li>MATLAB</li>
+          </ul>
+        </div>
+        <div class="skills-row" data-reveal>
+          <div class="skills-row__label">
+            <span class="skills-row__code">[PROTO]</span>
+            <h3>Protocols</h3>
+          </div>
+          <ul class="skills-row__tags">
+            <li>I²C</li>
+            <li>SPI</li>
+            <li>UART</li>
+            <li>JTAG</li>
+            <li>SWD</li>
+            <li>CAN</li>
+            <li>USB low-speed</li>
+            <li>PWM</li>
           </ul>
         </div>
         <div class="skills-row" data-reveal>
@@ -125,53 +186,34 @@
             <li>Arduino</li>
             <li>ESP32</li>
             <li>STM32</li>
-            <li>Altera Cyclone V</li>
+            <li>KiCad (4-layer PCB)</li>
+            <li>LTSpice</li>
           </ul>
         </div>
         <div class="skills-row" data-reveal>
           <div class="skills-row__label">
-            <span class="skills-row__code">[PROTO]</span>
-            <h3>Protocols</h3>
+            <span class="skills-row__code">[EQUIP]</span>
+            <h3>Equipment</h3>
           </div>
           <ul class="skills-row__tags">
-            <li>I²C</li>
-            <li>UART</li>
-            <li>PWM</li>
-            <li>SPI</li>
-          </ul>
-        </div>
-        <div class="skills-row" data-reveal>
-          <div class="skills-row__label">
-            <span class="skills-row__code">[PROG]</span>
-            <h3>Programming</h3>
-          </div>
-          <ul class="skills-row__tags">
-            <li>C++</li>
-            <li>Python</li>
-            <li>MATLAB</li>
-            <li>VHDL</li>
-            <li>Verilog</li>
-            <li>SystemVerilog / SVA</li>
+            <li>Oscilloscope</li>
+            <li>Digital multimeter (rail &amp; load probing)</li>
+            <li>Power supply</li>
+            <li>Soldering</li>
+            <li>Breadboard prototyping</li>
           </ul>
         </div>
         <div class="skills-row" data-reveal>
           <div class="skills-row__label">
             <span class="skills-row__code">[TOOLS]</span>
-            <h3>Software Tools</h3>
+            <h3>Other Tools</h3>
           </div>
           <ul class="skills-row__tags">
-            <li>KiCad</li>
-            <li>LTSpice</li>
             <li>FPGA Studio</li>
-            <li>Yosys / GHDL / nextpnr</li>
-            <li>Altera Quartus</li>
-            <li>Xilinx Vivado</li>
-            <li>Verilator</li>
+            <li>Git</li>
+            <li>LaTeX</li>
             <li>Fusion 360</li>
             <li>SolidWorks</li>
-            <li>ModelSim</li>
-            <li>LaTeX</li>
-            <li>Git</li>
             <li>MuJoCo / PPO</li>
             <li>LeRobot</li>
             <li>ElevenLabs</li>
@@ -184,30 +226,6 @@
     <section id="projects" class="section">
       <h2 class="section-title" data-reveal>Projects</h2>
       <div class="projects-list">
-        <article class="project-card" data-reveal>
-          <div class="project-meta">
-            <span class="project-year">2026</span>
-            <span class="project-tags">SystemVerilog · Cyclone V · Python · PyTorch · Neuropixels</span>
-          </div>
-          <h3 class="project-title">Neurosig — Neural Signal Processing (In Progress)</h3>
-          <p class="project-desc">
-            A 32-channel spike detector that runs on a Cyclone V FPGA and matches Python and RTL simulation event for event. In software, I test localization and decoding on held-out Neuropixels recordings. A transformer pretrained on 105 mice reaches 40% on 81-way stimulus position with one calibration trial per position, against 16% from scratch.
-          </p>
-          <a href="project-neurosig.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
-        </article>
-
-        <article class="project-card" data-reveal>
-          <div class="project-meta">
-            <span class="project-year">2026</span>
-            <span class="project-tags">SO-101 · ElevenLabs · Python · MuJoCo · AMD Ryzen AI</span>
-          </div>
-          <h3 class="project-title">Friday — Voice-Controlled Robot Drawing Arm</h3>
-          <p class="project-desc">
-            A UCSC AI Hackathon project: say “Friday, draw a smiley face” and a low-cost robot arm draws it, asks how it looked, and adjusts. We calibrated the pen tip, modelled servo lag and pen friction from recordings instead of force sensors, and ran the full voice-to-arm loop live once.
-          </p>
-          <a href="project-friday-robot-drawing.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
-        </article>
-
         <article class="project-card" data-reveal>
           <div class="project-meta">
             <span class="project-year">2026</span>
@@ -227,7 +245,7 @@
           </div>
           <h3 class="project-title">Malleable FPGA AI (In Progress)</h3>
           <p class="project-desc">
-            A transformer inference accelerator with its own RTL and a compiler for Llama-style decoders, targeting AWS F2. In RTL simulation it is bit-exact against the host reference, 6.2× faster to the first token, and 3.6× faster per decoded token than its earlier staged design. It has not run on an FPGA yet.
+            A transformer inference accelerator with its own RTL and a compiler for Llama-style decoders, targeting AWS F2. In RTL simulation it is bit-exact against the host reference, 5.4× faster to the first token, and 3.3× faster per decoded token than its earlier staged design. It has not run on an FPGA yet.
           </p>
           <a href="project-malleable-fpga-ai.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
@@ -235,13 +253,13 @@
         <article class="project-card" data-reveal>
           <div class="project-meta">
             <span class="project-year">2026</span>
-            <span class="project-tags">Python · FastAPI · LLM agents · Hackathon</span>
+            <span class="project-tags">SystemVerilog · Cyclone V · Python · PyTorch · Neuropixels</span>
           </div>
-          <h3 class="project-title">Hanzel — Evidence-Based Job Matching</h3>
+          <h3 class="project-title">Neurosig — Neural Signal Processing (In Progress)</h3>
           <p class="project-desc">
-            A team prototype from the SC-HACK hackathon that compares a candidate’s projects with job requirements and cites the evidence behind each finding. I built the project-depth assessment and the website, and handled integration.
+            A 32-channel spike detector that runs on a Cyclone V FPGA and matches Python and RTL simulation event for event. In software, I test localization and decoding on held-out Neuropixels recordings. A transformer pretrained on 105 mice reaches 40% on 81-way stimulus position with one calibration trial per position, against 16% from scratch.
           </p>
-          <a href="https://github.com/dhruvauppaluri/GCDC-HACKATHON" class="project-link" target="_blank" rel="noopener noreferrer">View source <span class="arrow" aria-hidden="true">→</span></a>
+          <a href="project-neurosig.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
 
         <article class="project-card" data-reveal>
@@ -259,18 +277,6 @@
         <article class="project-card" data-reveal>
           <div class="project-meta">
             <span class="project-year">2026</span>
-            <span class="project-tags">ESP32 · Computer Vision · MuJoCo/PPO</span>
-          </div>
-          <h3 class="project-title">Autonomous Swarm Robotics (In Progress)</h3>
-          <p class="project-desc">
-            A self-driving rover that avoids obstacles, recovers dropped connections, and can be controlled from a touchscreen. It is the first step toward a coordinated multi-robot system; the swarm and real-world testing of the learned driving policy come next.
-          </p>
-          <a href="project-swarm-robotics.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
-        </article>
-
-        <article class="project-card" data-reveal>
-          <div class="project-meta">
-            <span class="project-year">2026</span>
             <span class="project-tags">KiCad · STM32 · 4-Layer PCB</span>
           </div>
           <h3 class="project-title">Custom Drone Flight Controller (In Progress)</h3>
@@ -283,25 +289,13 @@
         <article class="project-card" data-reveal>
           <div class="project-meta">
             <span class="project-year">2026</span>
-            <span class="project-tags">Python · EEG · Muse S</span>
+            <span class="project-tags">Digital Logic · 74-Series ICs</span>
           </div>
-          <h3 class="project-title">Axiom — Neural RLHF</h3>
+          <h3 class="project-title">Virtual EV Transmission — Discrete Logic Gearbox (In Progress)</h3>
           <p class="project-desc">
-            A 24-hour hackathon project that helped three AI agents adapt to a person’s focus and engagement, measured with an EEG headband. I shaped the assistive-communication concept and fixed the live-data handoff so each round used fresh signals.
+            A four-speed gearbox controller built entirely from logic chips—no microcontroller or firmware. It shifts up reliably; the shift-down circuit comes next.
           </p>
-          <a href="project-axiom-neural-rlhf.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
-        </article>
-
-        <article class="project-card" data-reveal>
-          <div class="project-meta">
-            <span class="project-year">2026</span>
-            <span class="project-tags">EEG · Arduino/C++ · Bluetooth</span>
-          </div>
-          <h3 class="project-title">Apollo 1 — EEG Brain-Wave Controlled Rover</h3>
-          <p class="project-desc">
-            A four-wheel rover whose speed changes with focus measured by an EEG headband. I built the rover and motor-control path, then traced the power problem that kept it from moving reliably.
-          </p>
-          <a href="project-apollo-1.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
+          <a href="project-digital-logic-control.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
 
         <article class="project-card" data-reveal>
@@ -319,13 +313,49 @@
         <article class="project-card" data-reveal>
           <div class="project-meta">
             <span class="project-year">2026</span>
-            <span class="project-tags">Digital Logic · 74-Series ICs</span>
+            <span class="project-tags">SO-101 · ElevenLabs · Python · MuJoCo · AMD Ryzen AI</span>
           </div>
-          <h3 class="project-title">Virtual EV Transmission — Discrete Logic Gearbox (In Progress)</h3>
+          <h3 class="project-title">Friday — Voice-Controlled Robot Drawing Arm</h3>
           <p class="project-desc">
-            A four-speed gearbox controller built entirely from logic chips—no microcontroller or firmware. It shifts up reliably; the shift-down circuit comes next.
+            A UCSC AI Hackathon project: say “Friday, draw a smiley face” and a low-cost robot arm draws it, asks how it looked, and adjusts. We calibrated the pen tip, modelled servo lag and pen friction from recordings instead of force sensors, and ran the full voice-to-arm loop live once.
           </p>
-          <a href="project-digital-logic-control.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
+          <a href="project-friday-robot-drawing.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="project-card" data-reveal>
+          <div class="project-meta">
+            <span class="project-year">2026</span>
+            <span class="project-tags">ESP32 · Computer Vision · MuJoCo/PPO</span>
+          </div>
+          <h3 class="project-title">Autonomous Swarm Robotics (In Progress)</h3>
+          <p class="project-desc">
+            A self-driving rover that avoids obstacles, recovers dropped connections, and can be controlled from a touchscreen. It is the first step toward a coordinated multi-robot system; the swarm and real-world testing of the learned driving policy come next.
+          </p>
+          <a href="project-swarm-robotics.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="project-card" data-reveal>
+          <div class="project-meta">
+            <span class="project-year">2026</span>
+            <span class="project-tags">EEG · Arduino/C++ · Bluetooth</span>
+          </div>
+          <h3 class="project-title">Apollo 1 — EEG Brain-Wave Controlled Rover</h3>
+          <p class="project-desc">
+            A four-wheel rover whose speed changes with focus measured by an EEG headband. I built the rover and motor-control path, then traced the power problem that kept it from moving reliably.
+          </p>
+          <a href="project-apollo-1.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="project-card" data-reveal>
+          <div class="project-meta">
+            <span class="project-year">2026</span>
+            <span class="project-tags">Python · EEG · Muse S</span>
+          </div>
+          <h3 class="project-title">Axiom — Neural RLHF</h3>
+          <p class="project-desc">
+            A 24-hour hackathon project that helped three AI agents adapt to a person’s focus and engagement, measured with an EEG headband. I shaped the assistive-communication concept and fixed the live-data handoff so each round used fresh signals.
+          </p>
+          <a href="project-axiom-neural-rlhf.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
 
         <article class="project-card" data-reveal>
@@ -373,11 +403,11 @@
         </ul>
       </div>
       <div class="footer-col">
-        <h2>Recent</h2>
+        <h2>Chip design</h2>
         <ul>
-          <li><a href="project-neurosig.html">Neurosig</a></li>
           <li><a href="project-jane-street-asic.html">SETL ASIC</a></li>
           <li><a href="project-malleable-fpga-ai.html">Malleable FPGA</a></li>
+          <li><a href="project-neurosig.html">Neurosig</a></li>
         </ul>
       </div>
       <span class="footer-wordmark" aria-hidden="true">Dhruva Uppaluri</span>
