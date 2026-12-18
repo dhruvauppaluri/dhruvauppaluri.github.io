@@ -5,31 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Electrical Engineering — Dhruva Uppaluri. Hardware, embedded, and projects built to learn." />
   <title>Dhruva Uppaluri | Electrical Engineering</title>
+  <script>document.documentElement.classList.add("js");</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="grid-bg" aria-hidden="true"></div>
-
-  <div class="circuit-spine" aria-hidden="true">
-    <svg class="circuit-spine__svg">
-      <path class="circuit-spine__wire circuit-spine__wire--base"></path>
-      <path class="circuit-spine__wire circuit-spine__wire--live"></path>
-      <g class="circuit-spine__nodes"></g>
-    </svg>
-  </div>
-
-  <header class="header">
-    <a href="#top" class="logo">&lt;/&gt;</a>
+  <header class="header header--overlay">
+    <a href="#top" class="logo" aria-label="Dhruva Uppaluri, home">&lt;/&gt;</a>
     <nav class="nav">
       <a href="#about">About</a>
       <a href="#skills">Skills</a>
       <a href="#projects">Projects</a>
       <a href="#contact">Contact</a>
     </nav>
-    <button class="menu-btn" aria-label="Toggle menu">
+    <button class="menu-btn" aria-label="Toggle menu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
   </header>
@@ -37,63 +28,82 @@
   <main id="top">
     <!-- Hero -->
     <section class="hero">
+      <div class="hero-media" role="img" aria-label="Routed GDS layout of the SETL protocol emulator ASIC"></div>
       <div class="hero-inner">
         <div class="hero-copy">
-          <h1 class="hero-title hero-title--name">Dhruva Uppaluri</h1>
-          <div class="hero-cta">
-            <a href="#projects" class="btn btn-primary">View Projects</a>
-            <a href="#contact" class="btn btn-ghost">Get in Touch</a>
+          <span class="hero-kicker" data-reveal>Electrical Engineering</span>
+          <h1 class="hero-title hero-title--name reveal-lines" data-reveal-lines>
+            <span class="line"><span style="--i:0">Dhruva</span></span>
+            <span class="line"><span style="--i:1">Uppaluri</span></span>
+          </h1>
+          <p class="hero-subtitle" data-reveal style="--reveal-delay:.35s">I learn by building: hardware, embedded systems, robotics, and chip design.</p>
+          <div class="hero-cta" data-reveal style="--reveal-delay:.45s">
+            <a href="#projects" class="btn btn-primary btn--light">View Projects <span class="arrow" aria-hidden="true">→</span></a>
+            <a href="#contact" class="btn btn-ghost btn--light">Get in Touch</a>
           </div>
         </div>
-        <div class="hero-stamp" aria-label="Engineer status summary">
+        <div class="hero-stamp" aria-label="Engineer status summary" data-reveal style="--reveal-delay:.55s">
           <div class="hero-stamp__row"><span>ROLE</span><span>Electrical Engineering</span></div>
-          <hr class="hero-stamp__rule" />
           <div class="hero-stamp__row"><span>SEEKING</span><span>Summer 2027 Internship</span></div>
           <div class="hero-stamp__row"><span>FOCUS</span><span>Hardware / Robotics / Chip Design</span></div>
-          <hr class="hero-stamp__rule" />
           <div class="hero-stamp__row"><span>STATUS</span><span class="hero-stamp__status">Open to roles</span></div>
         </div>
       </div>
+      <span class="hero-scroll" aria-hidden="true"></span>
     </section>
 
     <!-- About -->
-    <section id="about" class="section">
-      <h2 class="section-title">About</h2>
+    <section id="about" class="section section--split">
+      <h2 class="section-title" data-reveal>About</h2>
       <div class="section-body">
-        <p class="about-intro">
+        <p class="about-intro" data-reveal>
           I’m an electrical engineering student who learns by building. I make hardware, embedded systems, and robotics projects, then document what worked, what failed, and what I changed.
         </p>
-        <div class="recent-work">
-          <span class="recent-work__label">Recent work</span>
-          <div class="recent-work-grid">
-            <a href="project-friday-robot-drawing.html" class="recent-work-card">
-              <span class="recent-work-card__meta">Oct 2026 · UCSC AI Hackathon</span>
-              <h3 class="recent-work-card__title">Friday — Voice-Controlled Robot Drawing Arm</h3>
-              <p class="recent-work-card__desc">Say “draw a smiley face” and a low-cost robot arm draws it, then adjusts from your spoken feedback, with pen friction estimated from servo data.</p>
-              <span class="recent-work-card__link">View details →</span>
-            </a>
-            <a href="project-jane-street-asic.html" class="recent-work-card">
-              <span class="recent-work-card__meta">2026 · GDS complete</span>
-              <h3 class="recent-work-card__title">SETL Protocol Emulator ASIC</h3>
-              <p class="recent-work-card__desc">A protocol emulator with no CPU: protocols are state graphs in on-chip SRAM, run by four deterministic lanes. UART through CAN and USB low-speed, with a routed, sign-off-clean layout.</p>
-              <span class="recent-work-card__link">View details →</span>
-            </a>
-            <a href="project-malleable-fpga-ai.html" class="recent-work-card">
-              <span class="recent-work-card__meta">2026 · Research in progress</span>
-              <h3 class="recent-work-card__title">Malleable FPGA AI Platform</h3>
-              <p class="recent-work-card__desc">A verified INT8 MAC and four-lane dot product, plus a model analyzer, growing toward an FPGA accelerator that changes its datapath around each model.</p>
-              <span class="recent-work-card__link">View details →</span>
-            </a>
+      </div>
+    </section>
+
+    <!-- Recent work -->
+    <section class="recent-work" aria-labelledby="recent-work-title">
+      <div class="recent-work__head">
+        <h2 class="section-title" id="recent-work-title" data-reveal>Recent work</h2>
+        <span class="recent-work__label" data-reveal>03 selected</span>
+      </div>
+      <div class="recent-work-grid">
+        <a href="project-friday-robot-drawing.html" class="recent-work-card" data-reveal>
+          <div class="recent-work-card__media">
+            <img src="friday-prediction-vs-recorded.png" alt="Chart of leader command, predicted follower, and recorded follower motion for the Friday drawing arm" loading="lazy" />
           </div>
-        </div>
+          <span class="recent-work-card__meta">Oct 2026 · UCSC AI Hackathon</span>
+          <h3 class="recent-work-card__title">Friday — Voice-Controlled Robot Drawing Arm</h3>
+          <p class="recent-work-card__desc">Say “draw a smiley face” and a low-cost robot arm draws it, then adjusts from your spoken feedback, with pen friction estimated from servo data.</p>
+          <span class="recent-work-card__link project-link">View details <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+        <a href="project-jane-street-asic.html" class="recent-work-card" data-reveal style="--reveal-delay:.1s">
+          <div class="recent-work-card__media">
+            <img src="jane-street-asic-gds.jpg" alt="Routed GDS layout of the SETL ASIC with two SRAM macros on the left" loading="lazy" />
+          </div>
+          <span class="recent-work-card__meta">2026 · GDS complete</span>
+          <h3 class="recent-work-card__title">SETL Protocol Emulator ASIC</h3>
+          <p class="recent-work-card__desc">A protocol emulator with no CPU: protocols are state graphs in on-chip SRAM, run by four deterministic lanes. UART through CAN and USB low-speed, with a routed, sign-off-clean layout.</p>
+          <span class="recent-work-card__link project-link">View details <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+        <a href="project-malleable-fpga-ai.html" class="recent-work-card" data-reveal style="--reveal-delay:.2s">
+          <div class="recent-work-card__media">
+            <div class="media-pattern" aria-hidden="true"></div>
+          </div>
+          <span class="recent-work-card__meta">2026 · Research in progress</span>
+          <h3 class="recent-work-card__title">Malleable FPGA AI Platform</h3>
+          <p class="recent-work-card__desc">A verified INT8 MAC and four-lane dot product, plus a model analyzer, growing toward an FPGA accelerator that changes its datapath around each model.</p>
+          <span class="recent-work-card__link project-link">View details <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
       </div>
     </section>
 
     <!-- Skills -->
-    <section id="skills" class="section">
-      <h2 class="section-title">Skills</h2>
+    <section id="skills" class="section section--split">
+      <h2 class="section-title" data-reveal>Skills</h2>
       <div class="skills-table">
-        <div class="skills-row">
+        <div class="skills-row" data-reveal>
           <div class="skills-row__label">
             <span class="skills-row__code">[EQUIP]</span>
             <h3>Equipment</h3>
@@ -105,7 +115,7 @@
             <li>Breadboard prototyping</li>
           </ul>
         </div>
-        <div class="skills-row">
+        <div class="skills-row" data-reveal>
           <div class="skills-row__label">
             <span class="skills-row__code">[ELEC]</span>
             <h3>Electronics</h3>
@@ -117,7 +127,7 @@
             <li>Altera Cyclone V</li>
           </ul>
         </div>
-        <div class="skills-row">
+        <div class="skills-row" data-reveal>
           <div class="skills-row__label">
             <span class="skills-row__code">[PROTO]</span>
             <h3>Protocols</h3>
@@ -129,7 +139,7 @@
             <li>SPI</li>
           </ul>
         </div>
-        <div class="skills-row">
+        <div class="skills-row" data-reveal>
           <div class="skills-row__label">
             <span class="skills-row__code">[PROG]</span>
             <h3>Programming</h3>
@@ -142,7 +152,7 @@
             <li>Verilog</li>
           </ul>
         </div>
-        <div class="skills-row">
+        <div class="skills-row" data-reveal>
           <div class="skills-row__label">
             <span class="skills-row__code">[TOOLS]</span>
             <h3>Software Tools</h3>
@@ -166,9 +176,9 @@
 
     <!-- Projects -->
     <section id="projects" class="section">
-      <h2 class="section-title">Projects</h2>
+      <h2 class="section-title" data-reveal>Projects</h2>
       <div class="projects-list">
-        <article class="project-card">
+        <article class="project-card" data-reveal>
           <div class="project-meta">
             <span class="project-year">2026</span>
             <span class="project-tags">SO-101 · ElevenLabs · Python · MuJoCo · AMD Ryzen AI</span>
@@ -177,10 +187,10 @@
           <p class="project-desc">
             A UCSC AI Hackathon project: say “Friday, draw a smiley face” and a low-cost robot arm draws it, asks how it looked, and adjusts. We calibrated the pen tip, modelled servo lag and pen friction from recordings instead of force sensors, and ran the full voice-to-arm loop live once.
           </p>
-          <a href="project-friday-robot-drawing.html" class="project-link">View details →</a>
+          <a href="project-friday-robot-drawing.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
 
-        <article class="project-card">
+        <article class="project-card" data-reveal>
           <div class="project-meta">
             <span class="project-year">2026</span>
             <span class="project-tags">Verilog · ASIC · Tiny Tapeout · IHP 130 nm · Formal verification · Open-source RTL</span>
@@ -189,10 +199,10 @@
           <p class="project-desc">
             Version 2 removes the CPU. Protocols are compiled into 64-bit state records stored in two IHP SRAM macros, and four lanes run them at once on a deterministic barrel that is formally proven never to stall. 17 programs cover UART, SPI, I²C, JTAG, SWD, MODBUS, CAN, and USB low-speed. The routed GDS passes the Tiny Tapeout precheck with clean LVS and timing at 33 MHz, and all 19 tests pass at gate level.
           </p>
-          <a href="project-jane-street-asic.html" class="project-link">View details →</a>
+          <a href="project-jane-street-asic.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
 
-        <article class="project-card">
+        <article class="project-card" data-reveal>
           <div class="project-meta">
             <span class="project-year">2026</span>
             <span class="project-tags">FPGA · INT8 Inference · RTL · Hardware/Software Co-design · Partial Reconfiguration</span>
@@ -201,10 +211,10 @@
           <p class="project-desc">
             A separate research track asking whether an FPGA accelerator can adapt itself to the model instead of forcing every model through one fixed datapath. The signed INT8 MAC and four-lane dot product are already bit-exact against Python across randomized tests. Next come tiled layer accumulation, bias, requantization, ReLU, and a complete tiny network; the longer path adds hardware personalities, benchmarking feedback, and eventually a fixed shell with a partially reconfigurable accelerator region.
           </p>
-          <a href="project-malleable-fpga-ai.html" class="project-link">View details →</a>
+          <a href="project-malleable-fpga-ai.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
 
-        <article class="project-card">
+        <article class="project-card" data-reveal>
           <div class="project-meta">
             <span class="project-year">2026</span>
             <span class="project-tags">SwiftUI · VHDL/Verilog · FPGA Toolchain</span>
@@ -213,10 +223,10 @@
           <p class="project-desc">
             A native Mac app for writing, simulating, and programming FPGA projects. It brings the toolchain, waveform viewer, and board setup into one workflow.
           </p>
-          <a href="project-fpga-studio.html" class="project-link">View details →</a>
+          <a href="project-fpga-studio.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
 
-        <article class="project-card">
+        <article class="project-card" data-reveal>
           <div class="project-meta">
             <span class="project-year">2026</span>
             <span class="project-tags">ESP32 · Computer Vision · MuJoCo/PPO</span>
@@ -225,10 +235,10 @@
           <p class="project-desc">
             A self-driving rover that avoids obstacles, recovers dropped connections, and can be controlled from a touchscreen. It is the first step toward a coordinated multi-robot system; the swarm and real-world testing of the learned driving policy come next.
           </p>
-          <a href="project-swarm-robotics.html" class="project-link">View details →</a>
+          <a href="project-swarm-robotics.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
 
-        <article class="project-card">
+        <article class="project-card" data-reveal>
           <div class="project-meta">
             <span class="project-year">2026</span>
             <span class="project-tags">KiCad · STM32 · 4-Layer PCB</span>
@@ -237,10 +247,10 @@
           <p class="project-desc">
             A custom circuit board that will control one of the drones in my swarm project. The design and four-layer layout are finished and sent for manufacturing; hardware testing comes next.
           </p>
-          <a href="project-flight-controller.html" class="project-link">View details →</a>
+          <a href="project-flight-controller.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
 
-        <article class="project-card">
+        <article class="project-card" data-reveal>
           <div class="project-meta">
             <span class="project-year">2026</span>
             <span class="project-tags">Python · EEG · Muse S</span>
@@ -249,10 +259,10 @@
           <p class="project-desc">
             A 24-hour hackathon project that helped three AI agents adapt to a person’s focus and engagement, measured with an EEG headband. I shaped the assistive-communication concept and fixed the live-data handoff so each round used fresh signals.
           </p>
-          <a href="project-axiom-neural-rlhf.html" class="project-link">View details →</a>
+          <a href="project-axiom-neural-rlhf.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
 
-        <article class="project-card">
+        <article class="project-card" data-reveal>
           <div class="project-meta">
             <span class="project-year">2026</span>
             <span class="project-tags">EEG · Arduino/C++ · Bluetooth</span>
@@ -261,10 +271,10 @@
           <p class="project-desc">
             A four-wheel rover whose speed changes with focus measured by an EEG headband. I built the rover and motor-control path, then traced the power problem that kept it from moving reliably.
           </p>
-          <a href="project-apollo-1.html" class="project-link">View details →</a>
+          <a href="project-apollo-1.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
 
-        <article class="project-card">
+        <article class="project-card" data-reveal>
           <div class="project-meta">
             <span class="project-year">2026</span>
             <span class="project-tags">Arduino/C++ · Control Systems · HIL</span>
@@ -273,10 +283,10 @@
           <p class="project-desc">
             A test bench that measures how quickly an RC-car steering command becomes real motion. It confirmed the parts respond in under 50 milliseconds—fast enough to keep building the control system.
           </p>
-          <a href="project-hil-test-bench.html" class="project-link">View details →</a>
+          <a href="project-hil-test-bench.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
 
-        <article class="project-card">
+        <article class="project-card" data-reveal>
           <div class="project-meta">
             <span class="project-year">2026</span>
             <span class="project-tags">Digital Logic · 74-Series ICs</span>
@@ -285,10 +295,10 @@
           <p class="project-desc">
             A four-speed gearbox controller built entirely from logic chips—no microcontroller or firmware. It shifts up reliably; the shift-down circuit comes next.
           </p>
-          <a href="project-digital-logic-control.html" class="project-link">View details →</a>
+          <a href="project-digital-logic-control.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
 
-        <article class="project-card">
+        <article class="project-card" data-reveal>
           <div class="project-meta">
             <span class="project-year">2026</span>
             <span class="project-tags">Arduino/C++ · Sensors · Embedded UI</span>
@@ -297,25 +307,51 @@
           <p class="project-desc">
             A handheld meter that recommends camera settings from the available light. I built it as an affordable tool for my film and mirrorless cameras; the working breadboard will become a portable enclosure next.
           </p>
-          <a href="project-light-meter.html" class="project-link">View details →</a>
+          <a href="project-light-meter.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
       </div>
     </section>
 
     <!-- Contact -->
-    <section id="contact" class="section">
-      <h2 class="section-title">Contact</h2>
+    <section id="contact" class="section section--split">
+      <h2 class="section-title" data-reveal>Contact</h2>
       <div class="contact-content">
-        <p>If you’d like to talk about internships, projects, or feedback on my work, here are the best ways to reach me:</p>
-        <div class="contact-links">
-          <a href="mailto:dhruva@uppaluri.net" class="contact-link">Email</a>
-          <a href="https://www.linkedin.com/in/dhruvauppaluri" target="_blank" rel="noopener noreferrer" class="contact-link">LinkedIn</a>
+        <p data-reveal>If you’d like to talk about internships, projects, or feedback on my work, here are the best ways to reach me:</p>
+        <div class="contact-links" data-reveal style="--reveal-delay:.1s">
+          <a href="mailto:dhruva@uppaluri.net" class="contact-link contact-link--primary">Email <span class="arrow" aria-hidden="true">→</span></a>
+          <a href="https://www.linkedin.com/in/dhruvauppaluri" target="_blank" rel="noopener noreferrer" class="contact-link">LinkedIn <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h2>Site</h2>
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#projects">Projects</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="mailto:dhruva@uppaluri.net">Email</a></li>
+          <li><a href="https://www.linkedin.com/in/dhruvauppaluri" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2>Recent</h2>
+        <ul>
+          <li><a href="project-friday-robot-drawing.html">Friday</a></li>
+          <li><a href="project-jane-street-asic.html">SETL ASIC</a></li>
+          <li><a href="project-malleable-fpga-ai.html">Malleable FPGA</a></li>
+        </ul>
+      </div>
+      <span class="footer-wordmark" aria-hidden="true">Dhruva Uppaluri</span>
+    </div>
     <p>© <span id="year"></span> — Built by Dhruva Uppaluri</p>
   </footer>
 
