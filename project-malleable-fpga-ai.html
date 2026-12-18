@@ -74,9 +74,20 @@
     </section>
 
     <section class="project-detail__section">
+      <h2>In progress: Qwen3-0.6B</h2>
+      <p>This work is on a development branch and is not merged yet. It is still RTL simulation.</p>
+      <ul>
+        <li><strong>A real model runs bit-exact:</strong> all 28 layers of Qwen3-0.6B, with real weights and the full 151,936-token vocabulary, match the host reference on all 3,172,818 checked values.</li>
+        <li><strong>Accuracy recovered:</strong> the plain INT8 path failed its quality gate on Qwen3. Splitting each projection into two INT8 weight images agrees with floating point on 96.6% of next tokens (1,203 of 1,245), at the cost of about 36% more weight memory.</li>
+        <li><strong>KV cache moved off chip:</strong> a sequence state engine keeps attention history in external memory and streams it into attention. At 48 positions, decode fell from 7,058 to 4,266 cycles per token, and narrow-port reads from 12,704 to 416 bytes per token, which no longer grow with context.</li>
+        <li><strong>Serving features:</strong> paged KV memory, shared prompt prefixes, up to eight speculative draft positions, and weights striped across 1–32 HBM ports.</li>
+      </ul>
+    </section>
+
+    <section class="project-detail__section">
       <h2>Limits and next steps</h2>
       <ul>
-        <li>Qwen3, Qwen3.5, and LFM2 are not supported on V2, and INT4 is not implemented.</li>
+        <li>Qwen3 support is on a branch and not merged yet; Qwen3.5, LFM2 and INT4 are not implemented.</li>
         <li>Next on the hardware side: synthesis, timing, and HBM integration on AWS F2.</li>
         <li>The exact dividers and banked block-RAM scratch memory are verified in simulation but not yet re-synthesised in Vivado.</li>
       </ul>
