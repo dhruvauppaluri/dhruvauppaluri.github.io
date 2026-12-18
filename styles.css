@@ -602,7 +602,7 @@ main {
 }
 
 .media-pattern::after {
-  content: "INT8 · MAC × 4";
+  content: "INT8 · Transformer RTL";
   position: absolute;
   left: 1rem;
   bottom: 0.9rem;
@@ -1370,5 +1370,13 @@ main {
   .js .reveal-lines .line > span {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Wide tables scroll inside the page on phones */
+@media (max-width: 640px) {
+  .project-detail__table {
+    display: block;
+    overflow-x: auto;
   }
 }
