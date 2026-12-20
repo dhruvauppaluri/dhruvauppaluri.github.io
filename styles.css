@@ -312,7 +312,7 @@ a:hover .arrow {
   position: absolute;
   inset: -4% 0 0 0;
   z-index: -2;
-  background-image: url("jane-street-asic-gds.jpg");
+  background-image: url("splice-gds.jpg");
   background-size: cover;
   background-position: 30% 50%;
   transform: scale(1.12);

@@ -28,7 +28,7 @@
   <main id="top">
     <!-- Hero -->
     <section class="hero">
-      <div class="hero-media" role="img" aria-label="Routed GDS layout of the SETL protocol emulator ASIC"></div>
+      <div class="hero-media" role="img" aria-label="Routed GDS layout of the Splice protocol emulator ASIC"></div>
       <div class="hero-inner">
         <div class="hero-copy">
           <span class="hero-kicker" data-reveal>Electrical Engineering · Chip Design</span>
@@ -71,11 +71,11 @@
       <div class="recent-work-grid">
         <a href="project-jane-street-asic.html" class="recent-work-card" data-reveal>
           <div class="recent-work-card__media">
-            <img src="jane-street-asic-gds.jpg" alt="Routed GDS layout of the SETL ASIC with two SRAM macros on the left" loading="lazy" />
+            <img src="splice-gds.jpg" alt="Routed GDS layout of the Splice ASIC: SRAM macros at the bottom left and top right, standard-cell logic around them" loading="lazy" />
           </div>
           <span class="recent-work-card__meta">2026 · GDS complete</span>
-          <h3 class="recent-work-card__title">SETL Protocol Emulator ASIC</h3>
-          <p class="recent-work-card__desc">A protocol emulator with no CPU: protocols are state graphs in on-chip SRAM, run by four deterministic lanes. UART through CAN and USB low-speed, with a routed layout that signs off at 48 MHz.</p>
+          <h3 class="recent-work-card__title">Splice Protocol Emulator ASIC</h3>
+          <p class="recent-work-card__desc">A protocol emulator with no CPU: protocols are state graphs in on-chip SRAM, run by eight hardware lanes. 102 programs in 63 protocol families, USB enumeration with no CPU, and a routed layout that signs off at 48 MHz.</p>
           <span class="recent-work-card__link project-link">View details <span class="arrow" aria-hidden="true">→</span></span>
         </a>
         <a href="project-malleable-fpga-ai.html" class="recent-work-card" data-reveal style="--reveal-delay:.1s">
@@ -229,11 +229,11 @@
         <article class="project-card" data-reveal>
           <div class="project-meta">
             <span class="project-year">2026</span>
-            <span class="project-tags">Verilog · ASIC · Tiny Tapeout · IHP 130 nm · Formal verification · Open-source RTL</span>
+            <span class="project-tags">Verilog · ASIC · Tiny Tapeout · IHP 130 nm · Formal verification · sigrok · Open-source RTL</span>
           </div>
-          <h3 class="project-title">SETL Protocol Emulator ASIC — Jane Street Challenge</h3>
+          <h3 class="project-title">Splice Protocol Emulator ASIC — Jane Street Challenge</h3>
           <p class="project-desc">
-            Version 2 removes the CPU. Protocols are compiled into 64-bit state records stored in two IHP SRAM macros, and four lanes run them at once on a deterministic barrel that is formally proven never to stall. The programs cover UART, SPI, I²C, JTAG, SWD, MODBUS, CAN, and USB low-speed. The routed GDS passes the Tiny Tapeout precheck with clean LVS and timing at 48 MHz, and all 23 directed tests pass at gate level.
+            A protocol emulator with no CPU. Protocols are 64-bit state records in on-chip SRAM, and eight lanes run them at once on a barrel that is formally proven never to stall, with two clock-rate bit engines and a 2 KB tape. 102 programs in 63 families, from UART to a USB device that enumerates with no CPU. 18 of 18 protocols written blind from the documents pass, and 62 waveforms are judged by sigrok's own decoders. The routed GDS passes the Tiny Tapeout precheck with clean LVS and timing at 48 MHz. You can <a href="https://dhruvauppaluri.github.io/Dhruva-Uppaluri-JaneStreetASIC/playground/">run its model in your browser</a>.
           </p>
           <a href="project-jane-street-asic.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
@@ -405,7 +405,7 @@
       <div class="footer-col">
         <h2>Chip design</h2>
         <ul>
-          <li><a href="project-jane-street-asic.html">SETL ASIC</a></li>
+          <li><a href="project-jane-street-asic.html">Splice ASIC</a></li>
           <li><a href="project-malleable-fpga-ai.html">Malleable FPGA</a></li>
           <li><a href="project-neurosig.html">Neurosig</a></li>
         </ul>
