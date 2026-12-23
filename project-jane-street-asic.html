@@ -144,7 +144,7 @@ successors     goto A if the condition holds, else goto B</code></pre>
           <tr><td>Logic</td><td>42.6k standard cells beside a 512×64 and a 512×32 SRAM macro</td></tr>
           <tr><td>Utilization</td><td>71% of the 8×4 area</td></tr>
           <tr><td>Timing</td><td>Met at all three corners at 48 MHz: setup +1.18 ns at the slow corner, hold +0.205 ns at the fast corner</td></tr>
-          <tr><td>Sign-off</td><td>Zero detailed-routing and KLayout DRC errors, LVS clean, Tiny Tapeout precheck passed. One antenna violation is left, with a fix in progress</td></tr>
+          <tr><td>Sign-off</td><td>Zero detailed-routing and KLayout DRC errors, LVS clean, no antenna violations, Tiny Tapeout precheck passed</td></tr>
         </tbody>
       </table>
       <p>Getting here took many CI runs. The first SRAM build had clean LVS but 230k Magic DRC errors from inside the SRAM macro, plus failing setup at the slow corner. The fixes were KLayout DRC with the CMOS5L deck, timing repair after global routing, registered lane outputs, faster branch logic and careful SRAM placement. Growing from 9k to 42.6k cells meant synthesizing the hierarchy first and turning configuration registers into clock-gated latches before the design would route in the tile.</p>
