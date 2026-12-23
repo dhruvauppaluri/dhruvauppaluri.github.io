@@ -59,7 +59,7 @@
           <tr><td>Bit-level hardware</td><td>None</td><td>Shift register, CRC</td><td>Two bit engines at the clock rate: NRZ/NRZI/Manchester, bit stuffing, CRC up to 32 bits, clock recovery</td></tr>
           <tr><td>Protocols shown</td><td>UART TX, SPI, I²C START/STOP</td><td>17+ programs</td><td>102 programs, 63 families</td></tr>
           <tr><td>Verification</td><td>Directed tests, lint</td><td>Lockstep golden model, formal, gate level</td><td>All of that, plus sigrok's own decoders and a blind trial</td></tr>
-          <tr><td>Physical design</td><td>Synthesis only</td><td>Routed GDS, 24.7% of the area</td><td>Routed GDS at 48 MHz, 38.6k cells, 65% of the area</td></tr>
+          <tr><td>Physical design</td><td>Synthesis only</td><td>Routed GDS, 24.7% of the area</td><td>Routed GDS at 48 MHz, 42.6k cells, 71% of the area</td></tr>
         </tbody>
       </table>
     </section>
@@ -130,7 +130,8 @@ successors     goto A if the condition holds, else goto B</code></pre>
         <li><strong>Random co-simulation:</strong> random programs, pins and host traffic on all eight lanes, 80 seeds and about 11 million clocks, with zero mismatches.</li>
         <li><strong>Stress sweeps:</strong> every receiver's tolerance to clock error, and eight protocols running at once.</li>
         <li><strong>Formal proofs:</strong> the barrel never stalls a lane, for any program and any host traffic.</li>
-        <li><strong>Gate level:</strong> the routed netlist passes all 31 directed tests in CI, and the 40 protocol tests written before the blind trial in a local run of the same build.</li>
+        <li><strong>Gate level:</strong> in CI, the routed netlist passes all 31 directed tests and all 67 protocol tests, the blind-trial ones included.</li>
+        <li><strong>Equivalence:</strong> Yosys proves 75% of the routed netlist's state (5,111 of 6,852 points) equal to the RTL, register by register. The rest is unproven and only exercised by gate-level simulation.</li>
       </ul>
     </section>
 
@@ -140,14 +141,14 @@ successors     goto A if the condition holds, else goto B</code></pre>
         <thead><tr><th>Metric</th><th>Result</th></tr></thead>
         <tbody>
           <tr><td>Process</td><td>IHP SG13CMOS5L (130 nm) via Tiny Tapeout, 8×4 tiles</td></tr>
-          <tr><td>Logic</td><td>38.6k standard cells beside a 512×64 and a 512×32 SRAM macro</td></tr>
-          <tr><td>Utilization</td><td>65% of the 8×4 area</td></tr>
-          <tr><td>Timing</td><td>Met at all three corners at 48 MHz: setup +0.13 ns at the slow corner, hold +0.035 ns at the fast corner</td></tr>
-          <tr><td>Sign-off</td><td>Zero detailed-routing and KLayout DRC errors, LVS clean, no antenna violations, Tiny Tapeout precheck passed</td></tr>
+          <tr><td>Logic</td><td>42.6k standard cells beside a 512×64 and a 512×32 SRAM macro</td></tr>
+          <tr><td>Utilization</td><td>71% of the 8×4 area</td></tr>
+          <tr><td>Timing</td><td>Met at all three corners at 48 MHz: setup +1.18 ns at the slow corner, hold +0.205 ns at the fast corner</td></tr>
+          <tr><td>Sign-off</td><td>Zero detailed-routing and KLayout DRC errors, LVS clean, Tiny Tapeout precheck passed. One antenna violation is left, with a fix in progress</td></tr>
         </tbody>
       </table>
-      <p>Getting here took many CI runs. The first SRAM build had clean LVS but 230k Magic DRC errors from inside the SRAM macro, plus failing setup at the slow corner. The fixes were KLayout DRC with the CMOS5L deck, timing repair after global routing, registered lane outputs, faster branch logic and careful SRAM placement. Growing from 9k to 38.6k cells meant synthesizing the hierarchy first and turning configuration registers into clock-gated latches before the design would route in the tile.</p>
-      <p class="plain-note"><strong>What this proves:</strong> the chip has a complete, sign-off-clean layout, and the routed netlist behaves correctly in simulation. It does not prove silicon. Pad timing and the SRAM power scheme stay unproven on this process until chips come back.</p>
+      <p>Getting here took many CI runs. The first SRAM build had clean LVS but 230k Magic DRC errors from inside the SRAM macro, plus failing setup at the slow corner. The fixes were KLayout DRC with the CMOS5L deck, timing repair after global routing, registered lane outputs, faster branch logic and careful SRAM placement. Growing from 9k to 42.6k cells meant synthesizing the hierarchy first and turning configuration registers into clock-gated latches before the design would route in the tile.</p>
+      <p class="plain-note"><strong>What this proves:</strong> the chip has a complete layout that meets timing and passes the Tiny Tapeout precheck, and the routed netlist behaves correctly in simulation. It does not prove silicon. Pad timing and the SRAM power scheme stay unproven on this process until chips come back.</p>
     </section>
 
     <section class="project-detail__section">
