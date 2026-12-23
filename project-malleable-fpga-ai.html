@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="A transformer inference accelerator for FPGAs, with its own RTL, a compiler for decoder models, and memory-first weight streaming. Verified in simulation." />
+  <meta name="description" content="A transformer inference accelerator with its own RTL and compiler. It runs Qwen3-0.6B on an AWS F2 FPGA at 151 tokens per second, with output identical to its integer reference." />
   <title>Malleable FPGA AI | Dhruva Uppaluri</title>
   <script>document.documentElement.classList.add("js");</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,7 +32,7 @@
     </div>
 
     <header class="project-detail__header">
-      <span class="project-detail__meta">2026 · In progress · Verilog · Python · Targeting AWS F2 (VU47P)</span>
+      <span class="project-detail__meta">2026 · In progress · Verilog · Python · AWS F2 (VU47P + HBM)</span>
       <h1 class="project-detail__title">Malleable FPGA AI</h1>
       <p class="project-detail__subtitle">A transformer inference accelerator for FPGAs: its own RTL, a compiler that turns decoder models into hardware commands, and a memory system built around token-by-token decoding.</p>
       <div class="project-detail__actions">
@@ -41,7 +41,37 @@
       </div>
     </header>
 
-    <p class="plain-note"><strong>Status:</strong> everything here is verified in RTL simulation. Nothing has run on an FPGA yet, and Vivado synthesis and timing are not done.</p>
+    <p class="plain-note"><strong>Status:</strong> Qwen3-0.6B runs on a real FPGA card on AWS F2 at 250 MHz. It decodes 151 tokens per second on a 32-token prompt with 32 generated tokens, and every value checked matches the integer reference. This work is on a development branch and not merged yet.</p>
+
+    <section class="project-detail__section">
+      <h2>On the card</h2>
+      <ul>
+        <li><strong>151.3 tokens per second</strong> for Qwen3-0.6B with real weights, 32 prompt tokens and 32 generated.</li>
+        <li><strong>5.7× faster than my first card version:</strong> 24.1 to 137.2 tokens per second when both write out every output score.</li>
+        <li><strong>Exact output:</strong> eight prompts the design had not seen gave 1.84 billion words, all equal to the reference.</li>
+        <li><strong>Longer text:</strong> a run with 672 prompt tokens and 64 generated is also exact, at 51 tokens per second.</li>
+      </ul>
+      <figure class="project-detail__figure"><a href="malleable-speed-context.png"><img src="malleable-speed-context.png" alt="Decode speed falls from about 178 tokens per second with no context to 51 at about 700 tokens" loading="lazy" /></a><figcaption>Speed against context length. A two-number timing model fitted on 0 to 255 tokens also predicts the long run.</figcaption></figure>
+    </section>
+
+    <section class="project-detail__section">
+      <h2>The matrix engine</h2>
+      <p>Decoding is limited by how fast weights leave memory. So the multipliers sit right beside the memory: each of the 32 HBM ports feeds its own slice, and together they take in 1,024 bytes of weights every cycle.</p>
+      <figure class="project-detail__figure"><a href="malleable-engine.png"><img src="malleable-engine.png" alt="Block diagram: 32 HBM ports each feed 32 DSP multipliers, then a shared sum, scaling, on-chip memory and attention" loading="lazy" /></a><figcaption>Three of the 32 slices are shown. Each weight pass handles two inputs at once.</figcaption></figure>
+      <figure class="project-detail__figure"><a href="malleable-step-time.png"><img src="malleable-step-time.png" alt="Time per token: 55.4 milliseconds for the first card version and 6.6 for the 32-port engine" loading="lazy" /></a><figcaption>Time to decode one token on the card, before and after the 32-port engine. The first version is shown before it shared weight passes between inputs.</figcaption></figure>
+    </section>
+
+    <section class="project-detail__section">
+      <h2>What limits it now</h2>
+      <p>Matrix work stays the same as the text grows, but attention has to read every past token. By 225 tokens it takes longer than the matrix work. Making that part faster is what I am working on now.</p>
+      <figure class="project-detail__figure"><a href="malleable-layer-cycles.png"><img src="malleable-layer-cycles.png" alt="Cycles per layer at 33 and 225 tokens of context: matrix work stays near 33,100 while attention grows from 7,982 to 41,758" loading="lazy" /></a><figcaption>Clock cycles in one transformer layer at two context lengths.</figcaption></figure>
+    </section>
+
+    <section class="project-detail__section">
+      <h2>Guessing the next token</h2>
+      <p>I also trained small models to guess the next token, so the card can check two tokens in one pass. A state-space model, a GRU, and a model with no memory all came out about the same. The guesses gain about 3% if they are free, but computing them on the host takes 0.95 ms and turns that into a loss. A guesser would have to run on the chip itself.</p>
+      <figure class="project-detail__figure"><a href="malleable-guess-gain.png"><img src="malleable-guess-gain.png" alt="Change in decode speed from guessing: plus 3.3 percent when free, plus 1.6 percent at 0.2 milliseconds, minus 3.5 percent at the measured 0.95 milliseconds" loading="lazy" /></a><figcaption>State-space model on 208 held-out texts, using step times measured on the card.</figcaption></figure>
+    </section>
 
     <section class="project-detail__section">
       <h2>What changed in V2</h2>
@@ -49,7 +79,7 @@
     </section>
 
     <section class="project-detail__section">
-      <h2>What works in simulation</h2>
+      <h2>The design</h2>
       <ul>
         <li><strong>Full decoder:</strong> the compiler lowers a Llama-style model to hardware commands, including grouped-query attention, RoPE, RMSNorm, SwiGLU, and the KV cache. Results are bit-exact against the host reference under random AXI backpressure.</li>
         <li><strong>Integer arithmetic:</strong> per-row INT8 weights with dynamic INT8 inputs. In the host-side quality check on Stories260K, next-token agreement with floating point is 97.25%, with 0.12% NLL degradation over 2,799 positions.</li>
@@ -59,7 +89,7 @@
     </section>
 
     <section class="project-detail__section">
-      <h2>Measured speedup</h2>
+      <h2>Earlier simulation results</h2>
       <p>These are simulator cycles with no clock assumed, on a Stories260K-shaped model with synthetic weights, an 8-token prompt, and 4 decoded tokens. Against the staged path, the current design is 5.4× faster to the first token and 3.3× faster per decoded token, uses 77% less scratch memory, and needs 84% fewer decode cycles when memory is the bottleneck. Every row is bit-exact against the host reference.</p>
       <table class="project-detail__table">
         <thead><tr><th>Weight path</th><th>Scratch words</th><th>Time to first token</th><th>Decode cycles/token</th><th>Decode under memory pressure</th></tr></thead>
@@ -70,12 +100,12 @@
           <tr><td>+ 4-token prefill batching (current)</td><td>11,143</td><td>143,500</td><td>28,874</td><td>41,799</td></tr>
         </tbody>
       </table>
-      <p>These cycle counts include exact pipelined dividers that replaced the combinational ones. They cost about 10% in decode cycles, but Vivado had placed the old dividers on a 75 ns path, so they should allow a much faster clock. That clock gain has not been measured yet, because the design has not been re-synthesised.</p>
+      <p>These cycle counts include exact pipelined dividers that replaced the combinational ones. They cost about 10% in decode cycles, but Vivado had placed the old dividers on a 75 ns path, so they should allow a much faster clock. The current card design runs at 250 MHz.</p>
     </section>
 
     <section class="project-detail__section">
-      <h2>In progress: Qwen3-0.6B</h2>
-      <p>This work is on a development branch and is not merged yet. It is still RTL simulation.</p>
+      <h2>Getting Qwen3-0.6B to run</h2>
+      <p>These were checked in RTL simulation before the card.</p>
       <ul>
         <li><strong>A real model runs bit-exact:</strong> all 28 layers of Qwen3-0.6B, with real weights and the full 151,936-token vocabulary, match the host reference on all 3,172,818 checked values.</li>
         <li><strong>Accuracy recovered:</strong> the plain INT8 path failed its quality gate on Qwen3. Splitting each projection into two INT8 weight images agrees with floating point on 96.6% of next tokens (1,203 of 1,245), at the cost of about 36% more weight memory.</li>
@@ -87,9 +117,9 @@
     <section class="project-detail__section">
       <h2>Limits and next steps</h2>
       <ul>
-        <li>Qwen3 support is on a branch and not merged yet; Qwen3.5, LFM2 and INT4 are not implemented.</li>
-        <li>Next on the hardware side: synthesis, timing, and HBM integration on AWS F2.</li>
-        <li>The exact dividers and banked block-RAM scratch memory are verified in simulation but not yet re-synthesised in Vivado.</li>
+        <li>Speed falls with longer text because of attention. Faster attention is next.</li>
+        <li>Qwen3 support is on a branch and not merged yet. Qwen3.5, LFM2 and INT4 are not implemented.</li>
+        <li>The card runs one small model today. I have not measured energy per token.</li>
       </ul>
     </section>
 

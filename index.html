@@ -80,11 +80,11 @@
         </a>
         <a href="project-malleable-fpga-ai.html" class="recent-work-card" data-reveal style="--reveal-delay:.1s">
           <div class="recent-work-card__media">
-            <div class="media-pattern" aria-hidden="true"></div>
+            <img src="malleable-card.png" alt="Decode speed on the FPGA card against context length" loading="lazy" />
           </div>
           <span class="recent-work-card__meta">2026 · In progress</span>
           <h3 class="recent-work-card__title">Malleable FPGA AI</h3>
-          <p class="recent-work-card__desc">A transformer inference accelerator with its own RTL and compiler. In RTL simulation it runs all 28 layers of Qwen3-0.6B bit-exact, and is 5.4× faster to the first token than its earlier design.</p>
+          <p class="recent-work-card__desc">A transformer inference accelerator with its own RTL and compiler. It runs Qwen3-0.6B on an AWS F2 FPGA at 151 tokens per second, with output identical to its integer reference.</p>
           <span class="recent-work-card__link project-link">View details <span class="arrow" aria-hidden="true">→</span></span>
         </a>
         <a href="project-neurosig.html" class="recent-work-card" data-reveal style="--reveal-delay:.2s">
@@ -245,7 +245,7 @@
           </div>
           <h3 class="project-title">Malleable FPGA AI (In Progress)</h3>
           <p class="project-desc">
-            A transformer inference accelerator with its own RTL and a compiler for Llama-style decoders, targeting AWS F2. In RTL simulation it is bit-exact against the host reference, 5.4× faster to the first token, and 3.3× faster per decoded token than its earlier staged design. A development branch now runs all 28 layers of Qwen3-0.6B bit-exact in simulation. It has not run on an FPGA yet.
+            A transformer inference accelerator with its own RTL and a compiler for Llama-style decoders. It runs all 28 layers of Qwen3-0.6B on an AWS F2 FPGA at 250 MHz and 151 tokens per second, 5.7× faster than its first card version. Every output value checked matches the integer reference.
           </p>
           <a href="project-malleable-fpga-ai.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
