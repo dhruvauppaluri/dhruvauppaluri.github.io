@@ -41,7 +41,7 @@
       </div>
     </header>
 
-    <p class="plain-note"><strong>Status, December 2026:</strong> Qwen3-0.6B runs on a real FPGA card on AWS F2 at 250 MHz. It writes 492 tokens per second over eight test texts of 160 tokens each, and every token matches the exact reference. This work is on a development branch and not merged yet.</p>
+    <p class="plain-note"><strong>Status, December 2026:</strong> Qwen3-0.6B runs on a real FPGA card on AWS F2 at 250 MHz. It writes 492 tokens per second over eight test texts of 160 tokens each, and every token matches the exact reference.</p>
 
     <section class="project-detail__section">
       <h2>On the card</h2>
@@ -70,7 +70,7 @@
 
     <section class="project-detail__section">
       <h2>How fast it could go</h2>
-      <p>Each step makes one guess, so it can give two tokens at most. To find the limits, I gave the card only right guesses, then only wrong ones. The guesser reaches about 79% of the top speed. Even with every guess wrong, the text stays correct and is only about 9% slower than without guessing.</p>
+      <p>Each step makes one guess, so it can give two tokens at most. To find the limits, I gave the card only right guesses, then only wrong ones. The guesser reaches about 79% of the top speed. Even with every guess wrong, the text stays correct and is only about 9% slower than without guessing. Across 1,434 stress-test runs the card wrote 230,069 tokens without a single wrong one.</p>
       <figure class="project-detail__figure"><a href="malleable-limits.png"><img src="malleable-limits.png" alt="Tokens per second: 296 with every guess wrong, 325 with no guessing, 475 with the guesser on the chip, 598 with every guess right" loading="lazy" /></a><figcaption>Measured on the card with a different mix of eight texts, so the guesser’s speed here is not the 492 above. The right guesses were given to the card in advance, so 598 is a limit and not a real speed.</figcaption></figure>
     </section>
 
@@ -142,8 +142,8 @@
       <ul>
         <li>The guesser is still weaker on some kinds of text: the gain ranges from 1.20× to 1.72× over the 30 texts.</li>
         <li>Tested with up to about 400 tokens of text, one request at a time. Long prompts start slowly, at about 1.4 ms a token.</li>
-        <li>Qwen3 support is on a branch and not merged yet. Qwen3.5, LFM2 and INT4 are not implemented.</li>
-        <li>The card runs one small model today. I have not measured energy per token.</li>
+        <li>Qwen3-0.6B is the only real model running today. Qwen3.5, LFM2 and INT4 are not implemented.</li>
+        <li>I have not measured energy per token.</li>
       </ul>
     </section>
 
