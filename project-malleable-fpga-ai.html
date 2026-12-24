@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="A transformer inference accelerator with its own RTL and compiler. It runs Qwen3-0.6B on an AWS F2 FPGA at 485 tokens per second, with a small on-chip network that guesses the next token." />
+  <meta name="description" content="A transformer inference accelerator with its own RTL and compiler. It runs Qwen3-0.6B on an AWS F2 FPGA at 492 tokens per second, with a small on-chip network that guesses the next token." />
   <title>Malleable FPGA AI | Dhruva Uppaluri</title>
   <script>document.documentElement.classList.add("js");</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -41,16 +41,17 @@
       </div>
     </header>
 
-    <p class="plain-note"><strong>Status, December 2026:</strong> Qwen3-0.6B runs on a real FPGA card on AWS F2 at 250 MHz. It writes 485 tokens per second over eight test texts of 160 tokens each, and every token matches the exact reference. This work is on a development branch and not merged yet.</p>
+    <p class="plain-note"><strong>Status, December 2026:</strong> Qwen3-0.6B runs on a real FPGA card on AWS F2 at 250 MHz. It writes 492 tokens per second over eight test texts of 160 tokens each, and every token matches the exact reference. This work is on a development branch and not merged yet.</p>
 
     <section class="project-detail__section">
       <h2>On the card</h2>
       <ul>
-        <li><strong>485 tokens per second</strong> over eight texts, up from 107 with the first 32-port engine on the same texts.</li>
-        <li><strong>Guessing makes it 1.49× faster</strong> on those texts. On 22 prompts of other kinds the gain is smaller, about 1.25×.</li>
+        <li><strong>492 tokens per second</strong> over eight texts, up from 107 with the first 32-port engine on the same texts.</li>
+        <li><strong>Guessing makes it 1.51× faster</strong> on those texts, and 1.30× faster on 12 new prompts that I set aside before the final training.</li>
+        <li><strong>Quick and steady:</strong> a step takes 3.3 ms, and 99% finish within 3.7 ms. A 56-token prompt gets its first token after 76 ms.</li>
         <li><strong>Checked output:</strong> all generated tokens equal the design’s integer reference. A wrong guess costs a little time but never changes the text.</li>
       </ul>
-      <figure class="project-detail__figure"><a href="malleable-progress.png"><img src="malleable-progress.png" alt="Tokens per second for four versions of the design: 107, 135, 248 and 485" loading="lazy" /></a><figcaption>Each version measured on the card with the same eight texts. The last step also includes faster vector commands and a two-stage search for the most likely token.</figcaption></figure>
+      <figure class="project-detail__figure"><a href="malleable-progress.png"><img src="malleable-progress.png" alt="Tokens per second for four versions of the design: 107, 135, 248 and 492" loading="lazy" /></a><figcaption>Each version measured on the card with the same eight texts. The last step also includes faster vector commands and a two-stage search for the most likely token.</figcaption></figure>
     </section>
 
     <section class="project-detail__section">
@@ -62,9 +63,15 @@
     </section>
 
     <section class="project-detail__section">
-      <h2>Where guessing helps less</h2>
-      <p>The guesser learned mostly from English text and Python code, and it shows. On its own it gets 59% of guesses right on texts like those, but only 5% in German. Copying words that already appeared in the text helps there. I am now training it on more subjects and nine languages. That needs no new chip, because the guesser is only data.</p>
-      <figure class="project-detail__figure"><a href="malleable-kinds.png"><img src="malleable-kinds.png" alt="Tokens per second without and with guessing: 326 and 485 on eight familiar texts, 335 and 416 on ten other kinds, 335 and 422 on twelve fresh prompts" loading="lazy" /></a><figcaption>All 30 test texts, measured on the card. The 22 other prompts were fixed before running and all of them are included.</figcaption></figure>
+      <h2>Teaching it more kinds of text</h2>
+      <p>The first guesser learned mostly from English text and Python code, and it showed. On its own it got only 5% of its guesses right on a German text. So I trained it again on many more subjects and nine languages. It now gets 25% right on that text and is faster on all three groups of tests. The chip did not change, because the guesser is only data.</p>
+      <figure class="project-detail__figure"><a href="malleable-kinds.png"><img src="malleable-kinds.png" alt="Tokens per second with no guessing, the first guesser and the retrained one: 326, 485 and 492 on eight familiar texts; 335, 416 and 446 on ten other kinds; 335, 422 and 436 on twelve new prompts" loading="lazy" /></a><figcaption>All 30 test texts, measured on the card. The 12 new prompts were fixed before the final training and are the fair test.</figcaption></figure>
+    </section>
+
+    <section class="project-detail__section">
+      <h2>How fast it could go</h2>
+      <p>Each step makes one guess, so it can give two tokens at most. To find the limits, I gave the card only right guesses, then only wrong ones. The guesser reaches about 79% of the top speed. Even with every guess wrong, the text stays correct and is only about 9% slower than without guessing.</p>
+      <figure class="project-detail__figure"><a href="malleable-limits.png"><img src="malleable-limits.png" alt="Tokens per second: 296 with every guess wrong, 325 with no guessing, 475 with the guesser on the chip, 598 with every guess right" loading="lazy" /></a><figcaption>Measured on the card with a different mix of eight texts, so the guesser’s speed here is not the 492 above. The right guesses were given to the card in advance, so 598 is a limit and not a real speed.</figcaption></figure>
     </section>
 
     <section class="project-detail__section">
@@ -133,8 +140,8 @@
     <section class="project-detail__section">
       <h2>Limits and next steps</h2>
       <ul>
-        <li>The guesser is weak outside its training texts. Broader training is under way.</li>
-        <li>Tested with up to about 400 tokens of text, one request at a time.</li>
+        <li>The guesser is still weaker on some kinds of text: the gain ranges from 1.20× to 1.72× over the 30 texts.</li>
+        <li>Tested with up to about 400 tokens of text, one request at a time. Long prompts start slowly, at about 1.4 ms a token.</li>
         <li>Qwen3 support is on a branch and not merged yet. Qwen3.5, LFM2 and INT4 are not implemented.</li>
         <li>The card runs one small model today. I have not measured energy per token.</li>
       </ul>
