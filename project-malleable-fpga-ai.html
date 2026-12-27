@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="A transformer inference accelerator with its own RTL and compiler. It runs Qwen3-0.6B on an AWS F2 FPGA at 541 tokens per second, with a small on-chip network that guesses the next token." />
+  <meta name="description" content="A transformer inference accelerator with its own RTL and compiler. It runs Qwen3-0.6B on an AWS F2 FPGA at 667 tokens per second, with small on-chip networks that guess the next tokens." />
   <title>Malleable FPGA AI | Dhruva Uppaluri</title>
   <script>document.documentElement.classList.add("js");</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -42,23 +42,23 @@
       </div>
     </header>
 
-    <p class="plain-note"><strong>Status, December 2026:</strong> Qwen3-0.6B runs on a real FPGA card on AWS F2 at 250 MHz. It writes 541 tokens per second over eight test texts of 160 tokens each, and every token matches the exact reference.</p>
+    <p class="plain-note"><strong>Status, December 2026:</strong> Qwen3-0.6B runs on a real FPGA card on AWS F2 at 250 MHz. It writes 667 tokens per second over eight familiar test texts and 578 over twelve new prompts, and every token matches the exact reference.</p>
 
     <section class="project-detail__section">
       <h2>On the card</h2>
       <ul>
-        <li><strong>541 tokens per second</strong> over eight texts, up from 107 with the first 32-port engine on the same texts.</li>
-        <li><strong>Guessing makes it 1.55× faster</strong> on those texts, and 1.44× faster on 12 new prompts that I never used to train or choose anything.</li>
-        <li><strong>Quick and steady:</strong> a step takes 3.0 ms, and 99% finish within 3.4 ms. A 56-token prompt gets its first token after 69 ms.</li>
+        <li><strong>667 tokens per second</strong> over eight texts, up from 107 with the first 32-port engine on the same texts.</li>
+        <li><strong>Guessing makes it 1.92× faster</strong> on those texts, and 1.62× faster on 12 new prompts that I never used to train or choose anything. Those run at 578 tokens per second.</li>
+        <li><strong>Quick and steady:</strong> a step takes 3.15 ms, and 99% finish within 3.5 ms. A 56-token prompt gets its first token after 50 ms.</li>
         <li><strong>Checked output:</strong> all generated tokens equal the design’s integer reference. A wrong guess costs a little time but never changes the text.</li>
       </ul>
-      <figure class="project-detail__figure"><a href="malleable-progress.png"><img src="malleable-progress.png" alt="Tokens per second for five versions of the design: 107, 135, 248, 492 and 541" loading="lazy" /></a><figcaption>Each version measured on the card with the same eight texts. The guesser’s step also includes faster vector commands and a two-stage search for the most likely token. The last step also includes more guesser training.</figcaption></figure>
+      <figure class="project-detail__figure"><a href="malleable-progress.png"><img src="malleable-progress.png" alt="Tokens per second for six versions of the design: 107, 135, 248, 492, 541 and 667" loading="lazy" /></a><figcaption>Each version measured on the card with the same eight texts. The guesser’s step also includes faster vector commands and a two-stage search for the most likely token. The fifth version also includes more guesser training, and the last adds the third lane.</figcaption></figure>
     </section>
 
     <section class="project-detail__section">
       <h2>Watch it multiply</h2>
       <iframe id="engine-view" src="malleable-live.html?part=engine&amp;v=1bc70941" title="The multiplications of one clock tick, with real weights from the model" loading="lazy" style="display:block;width:100%;height:760px;border:0;margin-top:1rem"></iframe>
-      <p>This slows the chip down enough to see. The weights and inputs are real, and your browser does the same arithmetic as the chip. The <a href="malleable-live.html?v=1bc70941">full replay</a> shows recorded runs from the card, word by word. They come from the previous version of the chip.</p>
+      <p>This slows the chip down enough to see. The weights and inputs are real, and your browser does the same arithmetic as the chip. The <a href="malleable-live.html?v=1bc70941">full replay</a> shows recorded runs from the card, word by word. They come from an earlier version of the chip, with two lanes.</p>
       <script>
         (() => {
           const view = document.getElementById("engine-view");
@@ -69,34 +69,35 @@
     </section>
 
     <section class="project-detail__section">
-      <h2>A guesser on the chip</h2>
-      <p>Reading the model’s weights from memory is the slow part of every step. So one read of the weights now does two jobs: it works out the next token, and it checks a guess for the token after that. If the guess was right, the step gives two tokens.</p>
-      <p>The guesses come from a small network I trained, with 7.3 million weights. It has no hardware of its own. It runs on the same matrix engine and prepares the next guess for both cases, right or wrong, so the chip never waits for one.</p>
-      <figure class="project-detail__figure"><a href="malleable-two-lanes.png"><img src="malleable-two-lanes.png" alt="Diagram: weights are read once into the matrix engine, which feeds lane A with the last token and lane B with the guess; the guesser then prepares the next guess for both cases" loading="lazy" /></a><figcaption>One step. Both lanes share a single read of the weights.</figcaption></figure>
-      <figure class="project-detail__figure"><a href="malleable-guess-step.png"><img src="malleable-guess-step.png" alt="One step on the card: 2.92 milliseconds to run the model, 0.21 to pick the token, 0.07 to make the next guess" loading="lazy" /></a><figcaption>Typical times on the card for a story, on the previous version of the chip. The latest one runs the model part faster. Making a guess takes about 2% of the step. The first part includes the wait for the host computer.</figcaption></figure>
+      <h2>Guessers on the chip</h2>
+      <p>Reading the model’s weights from memory is the slow part of every step. So one read of the weights now does three jobs: it works out the next token, and it checks two guesses. If both are right, the step gives three tokens.</p>
+      <p>The guesses come from two small networks I trained. One guesses the next token, and the other guesses the token after that. They have no hardware of their own. They run on the same matrix engine and prepare the next guesses for every outcome, so the chip never waits for one.</p>
+      <p>The third lane goes where it helps most. If the first guess looks sure, it checks the token after that guess. If not, it tries the second-best guess instead. On the 42 test texts, about three steps in four look ahead.</p>
+      <figure class="project-detail__figure"><a href="malleable-three-lanes.png"><img src="malleable-three-lanes.png" alt="Diagram: weights are read once into the matrix engine, which feeds three lanes: the last token, the first guess, and the guess after it or a second try at the first; two guessers then prepare the next guesses for every outcome" loading="lazy" /></a><figcaption>One step. All three lanes share a single read of the weights.</figcaption></figure>
+      <figure class="project-detail__figure"><a href="malleable-guess-step.png"><img src="malleable-guess-step.png" alt="One step on the card: 2.92 milliseconds to run the model, 0.21 to pick the token, 0.07 to make the next guess" loading="lazy" /></a><figcaption>Typical times on the card for a story, on an earlier version of the chip with two lanes and one guesser. Making a guess took about 2% of the step. The first part includes the wait for the host computer.</figcaption></figure>
     </section>
 
     <section class="project-detail__section">
       <h2>Teaching it more kinds of text</h2>
       <p>The first guesser learned mostly from English text and Python code, and it showed. On its own it got only 5% of its guesses right on a German text. So I trained it again on many more subjects and nine languages. That raised it to 25% on that text. Then I added about 10 million tokens that the model wrote itself, so the guesser learns from the same kind of text it has to predict. None of this changed the chip, because the guesser is only data.</p>
-      <figure class="project-detail__figure"><a href="malleable-kinds.png"><img src="malleable-kinds.png" alt="Tokens per second with no guessing, the previous version and the latest one: 348, 491 and 541 on eight familiar texts; 359, 446 and 516 on ten other kinds; 358, 444 and 514 on twelve new prompts" loading="lazy" /></a><figcaption>30 of the 42 test texts, measured on the card. The latest version has both the new training and a faster chip. The 12 new prompts are the fair test.</figcaption></figure>
+      <figure class="project-detail__figure"><a href="malleable-kinds.png"><img src="malleable-kinds.png" alt="Tokens per second with no guessing, two lanes and three lanes: 348, 541 and 667 on eight familiar texts; 359, 516 and 588 on ten other kinds; 358, 514 and 578 on twelve new prompts" loading="lazy" /></a><figcaption>30 of the 42 test texts, measured on the card. Both chips use the same first guesser; three lanes add the second one. The 12 new prompts are the fair test.</figcaption></figure>
     </section>
 
     <section class="project-detail__section">
       <h2>How fast it could go</h2>
-      <p>Each step makes one guess, so it can give two tokens at most. To find the limits, I gave the card only right guesses, then only wrong ones. The guesser reaches about 80% of the top speed. Even with every guess wrong, the text stays correct and is only about 7% slower than without guessing. Across 1,100 stress-test runs the latest chip wrote 176,353 tokens without a single wrong one.</p>
-      <figure class="project-detail__figure"><a href="malleable-limits.png"><img src="malleable-limits.png" alt="Tokens per second: 324 with every guess wrong, 348 with no guessing, 526 with the guesser on the chip, 655 with every guess right" loading="lazy" /></a><figcaption>Measured on the card with a different mix of eight texts, so the guesser’s speed here is not the 541 above. The right guesses were given to the card in advance, so 655 is a limit and not a real speed.</figcaption></figure>
+      <p>Each step checks two guesses, so it can give three tokens at most. To find the limits, I gave the card only right guesses, then only wrong ones. The guessers reach about 69% of the top speed, so better guessing could still make this same chip faster. Even with every guess wrong, the text stays correct and is only about 12% slower than without guessing. Across 615 stress-test runs this chip wrote 98,889 tokens without a single wrong one.</p>
+      <figure class="project-detail__figure"><a href="malleable-limits.png"><img src="malleable-limits.png" alt="Tokens per second: 306 with every guess wrong, 348 with no guessing, 641 with the guessers on the chip, 934 with every guess right" loading="lazy" /></a><figcaption>Measured on the card with a different mix of eight texts, so the speed here is not the 667 above. “No guessing” is from the two-lane chip. The right guesses were given to the card in advance, so 934 is a limit and not a real speed.</figcaption></figure>
     </section>
 
     <section class="project-detail__section">
       <h2>Longer text costs much less</h2>
-      <p>Attention has to read every past token, and in the first engine that soon took longer than the matrix work. Storing each past value in one byte instead of four, and reading more of them at once, made a past token about 11 times cheaper. The latest chip also sends all the attention heads of a layer through as one command, and no longer waits for each memory write before it starts the next. The same guesser writes 9 to 10% more tokens per second on it.</p>
+      <p>Attention has to read every past token, and in the first engine that soon took longer than the matrix work. Storing each past value in one byte instead of four, and reading more of them at once, made a past token about 11 times cheaper. The newer chips also send all the attention heads of a layer through as one command, and no longer wait for each memory write before they start the next. The same guesser writes 9 to 10% more tokens per second that way.</p>
       <figure class="project-detail__figure"><a href="malleable-speed-context.png"><img src="malleable-speed-context.png" alt="Speed against context length: the first engine falls from about 178 to 74 tokens per second at 400 tokens, the current design from 384 to 310" loading="lazy" /></a><figcaption>Measured on the card without guessing.</figcaption></figure>
     </section>
 
     <section class="project-detail__section">
       <h2>The matrix engine</h2>
-      <p>The multipliers sit right beside the memory: each of the 32 HBM ports feeds its own slice, and together they take in 1,024 bytes of weights every cycle. The current version works on four input vectors in each pass, which is what lets two tokens share it.</p>
+      <p>The multipliers sit right beside the memory: each of the 32 HBM ports feeds its own slice, and together they take in 1,024 bytes of weights every cycle. The current version works on six input vectors in each pass, which is what lets three tokens share it.</p>
       <figure class="project-detail__figure"><a href="malleable-engine.png"><img src="malleable-engine.png" alt="Block diagram: 32 HBM ports each feed 32 DSP multipliers, then a shared sum, scaling, on-chip memory and attention" loading="lazy" /></a><figcaption>The first 32-port engine, with three of the 32 slices shown. It handled two inputs in each pass.</figcaption></figure>
       <figure class="project-detail__figure"><a href="malleable-step-time.png"><img src="malleable-step-time.png" alt="Time per token: 55.4 milliseconds for the first card version and 6.6 for the 32-port engine" loading="lazy" /></a><figcaption>Time to decode one token before and after the first 32-port engine.</figcaption></figure>
     </section>
@@ -106,7 +107,7 @@
       <ul>
         <li><strong>A little accuracy:</strong> with the smaller number formats, the model picks the same next token as the floating-point version 94.0% of the time, down from 96.8% for the first engine.</li>
         <li><strong>A rare different token:</strong> the two-stage search looks at a short list instead of all 151,936 tokens. It picked a different token from the full search twice in about 4,800.</li>
-        <li><strong>Chip area:</strong> 23% of the logic cells and half of the DSP blocks. The second lane is about a quarter of the design’s logic.</li>
+        <li><strong>Chip area:</strong> 31% of the logic cells and 75% of the DSP blocks. Each added lane is about a fifth of the design’s logic.</li>
       </ul>
     </section>
 
@@ -154,9 +155,9 @@
     <section class="project-detail__section">
       <h2>Limits and next steps</h2>
       <ul>
-        <li>The guesser is still weaker on some kinds of text: the gain ranges from 1.25× to 1.83× over the 42 texts.</li>
-        <li>Next is a third lane with a second guesser, so a step could give up to three tokens. It works in simulation and has not run on the card yet.</li>
-        <li>Tested with up to about 400 tokens of text, one request at a time. Long prompts start slowly, at about 1.4 ms a token.</li>
+        <li>The guessers are still weaker on some kinds of text: the gain ranges from 1.36× to 2.47× over the 42 texts.</li>
+        <li>The design meets 250 MHz with no time to spare, so the next gains should come from better guessers, which need no new chip.</li>
+        <li>Tested with up to about 400 tokens of text, one request at a time. Long prompts start slowly, at about 0.9 ms a token.</li>
         <li>Qwen3-0.6B is the only real model running today. Qwen3.5, LFM2 and INT4 are not implemented.</li>
         <li>I have not measured energy per token.</li>
       </ul>
