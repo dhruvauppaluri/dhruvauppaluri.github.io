@@ -37,7 +37,7 @@
       <p class="project-detail__subtitle">A transformer inference accelerator for FPGAs: its own RTL, a compiler that turns decoder models into hardware commands, and a memory system built around token-by-token decoding.</p>
       <div class="project-detail__actions">
         <a href="https://github.com/dhruvauppaluri/MalleableAI-FPGA" class="btn btn-primary">View source</a>
-        <a href="malleable-live.html?v=1bc70941" class="btn btn-ghost">Watch it run</a>
+        <a href="malleable-live.html?v=7aa648fe" class="btn btn-ghost">Watch it run</a>
         <a href="project-jane-street-asic.html" class="btn btn-ghost">View ASIC project</a>
       </div>
     </header>
@@ -57,8 +57,8 @@
 
     <section class="project-detail__section">
       <h2>Watch it multiply</h2>
-      <iframe id="engine-view" src="malleable-live.html?part=engine&amp;v=1bc70941" title="The multiplications of one clock tick, with real weights from the model" loading="lazy" style="display:block;width:100%;height:760px;border:0;margin-top:1rem"></iframe>
-      <p>This slows the chip down enough to see. The weights and inputs are real, and your browser does the same arithmetic as the chip. The <a href="malleable-live.html?v=1bc70941">full replay</a> shows recorded runs from the card, word by word. They come from an earlier version of the chip, with two lanes.</p>
+      <iframe id="engine-view" src="malleable-live.html?part=engine&amp;v=7aa648fe" title="The multiplications of one clock tick, with real weights from the model" loading="lazy" style="display:block;width:100%;height:1090px;border:0;margin-top:1rem"></iframe>
+      <p>This slows the chip down enough to see. The weights and inputs are real, and your browser does the same arithmetic as the chip. The <a href="malleable-live.html?v=7aa648fe">full replay</a> shows recorded runs from the card, word by word, with all three lanes.</p>
       <script>
         (() => {
           const view = document.getElementById("engine-view");
@@ -81,6 +81,13 @@
       <h2>Teaching it more kinds of text</h2>
       <p>The first guesser learned mostly from English text and Python code, and it showed. On its own it got only 5% of its guesses right on a German text. So I trained it again on many more subjects and nine languages. That raised it to 25% on that text. Then I added about 10 million tokens that the model wrote itself, so the guesser learns from the same kind of text it has to predict. None of this changed the chip, because the guesser is only data.</p>
       <figure class="project-detail__figure"><a href="malleable-kinds.png"><img src="malleable-kinds.png" alt="Tokens per second with no guessing, two lanes and three lanes: 348, 541 and 667 on eight familiar texts; 359, 516 and 588 on ten other kinds; 358, 514 and 578 on twelve new prompts" loading="lazy" /></a><figcaption>30 of the 42 test texts, measured on the card. Both chips use the same first guesser; three lanes add the second one. The 12 new prompts are the fair test.</figcaption></figure>
+    </section>
+
+    <section class="project-detail__section">
+      <h2>Against a GPU</h2>
+      <p>Guessing is part of this chip’s design, so I count it. With it, the chip writes 1.42× as many tokens per second as a GeForce RTX 5070 Ti Laptop on familiar texts, and 1.23× as many on new prompts. The GPU has about 2.6 times the memory bandwidth this design uses.</p>
+      <p>The GPU ran without guessing. GPUs can guess too, and I have not measured that yet. With guessing off on both, the GPU is faster: 469 against 348.</p>
+      <figure class="project-detail__figure"><a href="malleable-gpu.png"><img src="malleable-gpu.png" alt="Tokens per second: laptop GPU without guessing 469; this chip without guessing 348, with guessing 578 on twelve new prompts and 667 on eight familiar texts" loading="lazy" /></a><figcaption>The GPU ran the same model in 8 bits with llama.cpp: 256 tokens, median of 20 runs. The chip wrote 160 tokens a text. Its 348 is from the two-lane version. One user at a time on both.</figcaption></figure>
     </section>
 
     <section class="project-detail__section">
@@ -121,21 +128,21 @@
       <ul>
         <li><strong>Full decoder:</strong> the compiler lowers a Llama-style model to hardware commands, including grouped-query attention, RoPE, RMSNorm, SwiGLU, and the KV cache. Results are bit-exact against the host reference under random AXI backpressure.</li>
         <li><strong>Integer arithmetic:</strong> per-row INT8 weights with dynamic INT8 inputs. In the host-side quality check on Stories260K, next-token agreement with floating point is 97.25%, with 0.12% NLL degradation over 2,799 positions.</li>
-        <li><strong>Weight streaming:</strong> a wide AXI reader feeds the matrix engine directly, and up to 4 prompt tokens share one pass over the weights.</li>
+        <li><strong>Weight streaming:</strong> a wide AXI reader feeds the matrix engine directly, and on the card three prompt tokens share one pass over the weights.</li>
         <li><strong>Hardware counters</strong> for measuring where cycles go.</li>
       </ul>
     </section>
 
     <section class="project-detail__section">
       <h2>Earlier simulation results</h2>
-      <p>These are simulator cycles with no clock assumed, on a Stories260K-shaped model with synthetic weights, an 8-token prompt, and 4 decoded tokens. Against the staged path, the current design is 5.4× faster to the first token and 3.3× faster per decoded token, uses 77% less scratch memory, and needs 84% fewer decode cycles when memory is the bottleneck. Every row is bit-exact against the host reference.</p>
+      <p>These are simulator cycles with no clock assumed, on a Stories260K-shaped model with synthetic weights, an 8-token prompt, and 4 decoded tokens. They come from before the card, and the design has changed a lot since. Against the first, staged version, the last one tested this way was 5.4× faster to the first token and 3.3× faster per decoded token, used 77% less scratch memory, and needed 84% fewer decode cycles when memory is the bottleneck. Every row is bit-exact against the host reference.</p>
       <table class="project-detail__table">
         <thead><tr><th>Weight path</th><th>Scratch words</th><th>Time to first token</th><th>Decode cycles/token</th><th>Decode under memory pressure</th></tr></thead>
         <tbody>
-          <tr><td>Staged through scratch (previous)</td><td>48,060</td><td>777,875</td><td>96,671</td><td>257,273</td></tr>
+          <tr><td>Staged through scratch (first)</td><td>48,060</td><td>777,875</td><td>96,671</td><td>257,273</td></tr>
           <tr><td>Wide-port streaming</td><td>7,100</td><td>260,073</td><td>36,076</td><td>56,783</td></tr>
           <tr><td>+ fused row scaling</td><td>6,076</td><td>205,729</td><td>29,282</td><td>42,145</td></tr>
-          <tr><td>+ 4-token prefill batching (current)</td><td>11,143</td><td>143,500</td><td>28,874</td><td>41,799</td></tr>
+          <tr><td>+ 4-token prefill batching (last)</td><td>11,143</td><td>143,500</td><td>28,874</td><td>41,799</td></tr>
         </tbody>
       </table>
       <p>These cycle counts include exact pipelined dividers that replaced the combinational ones. They cost about 10% in decode cycles, but Vivado had placed the old dividers on a 75 ns path, so they should allow a much faster clock. The current card design runs at 250 MHz.</p>
