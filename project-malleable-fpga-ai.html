@@ -85,9 +85,9 @@
 
     <section class="project-detail__section">
       <h2>Against a GPU</h2>
-      <p>Guessing is part of this chip’s design, so I count it. With it, the chip writes 1.42× as many tokens per second as a GeForce RTX 5070 Ti Laptop on familiar texts, and 1.23× as many on new prompts. The GPU has about 2.6 times the memory bandwidth this design uses.</p>
+      <p>Guessing is part of this chip’s design, so I count it. With it, the chip writes 1.42× as many tokens per second as an NVIDIA GeForce RTX 5070 Ti Laptop on familiar texts, and 1.23× as many on new prompts. The GPU has about 2.6 times the memory bandwidth this design uses.</p>
       <p>The GPU ran without guessing. GPUs can guess too, and I have not measured that yet. With guessing off on both, the GPU is faster: 469 against 348.</p>
-      <figure class="project-detail__figure"><a href="malleable-gpu.png"><img src="malleable-gpu.png" alt="Tokens per second: laptop GPU without guessing 469; this chip without guessing 348, with guessing 578 on twelve new prompts and 667 on eight familiar texts" loading="lazy" /></a><figcaption>The GPU ran the same model in 8 bits with llama.cpp: 256 tokens, median of 20 runs. The chip wrote 160 tokens a text. Its 348 is from the two-lane version. One user at a time on both.</figcaption></figure>
+      <figure class="project-detail__figure"><a href="malleable-gpu.png?v=2"><img src="malleable-gpu.png?v=2" alt="Tokens per second: NVIDIA RTX 5070 Ti Laptop without guessing 469; this chip without guessing 348, with guessing 578 on twelve new prompts and 667 on eight familiar texts" loading="lazy" /></a><figcaption>The GPU ran the same model in 8 bits with llama.cpp: 256 tokens, median of 20 runs. The chip wrote 160 tokens a text. Its 348 is from the two-lane version. One user at a time on both.</figcaption></figure>
     </section>
 
     <section class="project-detail__section">
