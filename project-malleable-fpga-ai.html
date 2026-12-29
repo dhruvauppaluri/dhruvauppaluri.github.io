@@ -91,7 +91,7 @@
       <ul>
         <li><strong>539 to 566 tokens per second</strong> over 72 requests from six simulated people, 5% faster. Right after a change of subject it is still 4.7% faster. The small table adds 0.7 points of the 5, and I tuned it on some of the same requests, so that part may be a little flattering.</li>
         <li><strong>The gain is uneven:</strong> 12% in Spanish and 7% in code, but under 1% in German.</li>
-        <li><strong>Changing the list takes about 2 ms</strong> before a request.</li>
+        <li><strong>Changing the list takes about 5 ms</strong> before a request.</li>
         <li><strong>I tried to break it:</strong> I took every word of the answer out of the list, filled the guessers with random bytes, changed the list 60 times in a row, and stopped a change halfway. Then I ran it for 16 minutes, half of that with random guesses. Over 1,524 runs and 204,121 tokens it never wrote a wrong one. Bad guesses only made it slower.</li>
       </ul>
     </section>
