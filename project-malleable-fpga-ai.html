@@ -42,7 +42,7 @@
       </div>
     </header>
 
-    <p class="plain-note"><strong>Status, December 2026:</strong> Qwen3-0.6B runs on a real FPGA card on AWS F2 at 250 MHz. It writes 667 tokens per second over eight familiar test texts and 578 over twelve new prompts, and every token matches the exact reference.</p>
+    <p class="plain-note"><strong>Status, December 2026:</strong> Qwen3-0.6B runs on a real FPGA card on AWS F2 at 250 MHz. It writes 667 tokens per second over eight familiar test texts and 578 over twelve new prompts, and every token matches the exact reference. Its guessers now follow what the person is doing, which makes realistic sessions 5% faster on the same chip.</p>
 
     <section class="project-detail__section">
       <h2>On the card</h2>
@@ -84,6 +84,19 @@
     </section>
 
     <section class="project-detail__section">
+      <h2>Following the person</h2>
+      <p>The guessers can only name words from a list of 8,192. That list now follows what the person is doing. Before every request, words from the prompt and from their recent work replace the ones least likely to come up. Someone who codes gets more code words. If they switch to Spanish, Spanish words move in, and the code words come back when the work does. Nobody tells the chip the subject.</p>
+      <p>I also trained both guessers on more realistic requests, and gave the host a small table that decides when to look two words ahead. None of it needed a new chip.</p>
+      <figure class="project-detail__figure"><a href="malleable-following.png"><img src="malleable-following.png" alt="Tokens per second for 12 requests of one simulated person, before and after: code, Spanish, German and maths. Ten requests are the same or faster, by up to 21 percent, and two are slightly slower" loading="lazy" /></a><figcaption>The first of six simulated people, measured on the card. The percentages compare the two bars.</figcaption></figure>
+      <ul>
+        <li><strong>539 to 566 tokens per second</strong> over 72 requests from six simulated people, 5% faster. Right after a change of subject it is still 4.7% faster. The small table adds 0.7 points of the 5, and I tuned it on some of the same requests, so that part may be a little flattering.</li>
+        <li><strong>The gain is uneven:</strong> 12% in Spanish and 7% in code, but under 1% in German.</li>
+        <li><strong>Changing the list takes about 2 ms</strong> before a request.</li>
+        <li><strong>I tried to break it:</strong> I took every word of the answer out of the list, filled the guessers with random bytes, changed the list 60 times in a row, and stopped a change halfway. Then I ran it for 16 minutes, half of that with random guesses. Over 1,524 runs and 204,121 tokens it never wrote a wrong one. Bad guesses only made it slower.</li>
+      </ul>
+    </section>
+
+    <section class="project-detail__section">
       <h2>Against a GPU</h2>
       <p>Guessing is part of this chip’s design, so I count it. With it, the chip writes 1.42× as many tokens per second as an NVIDIA GeForce RTX 5070 Ti Laptop on familiar texts, and 1.23× as many on new prompts. The GPU has about 2.6 times the memory bandwidth this design uses.</p>
       <p>The GPU ran without guessing. GPUs can guess too, and I have not measured that yet. With guessing off on both, the GPU is faster: 469 against 348.</p>
@@ -100,6 +113,8 @@
       <h2>Longer text costs much less</h2>
       <p>Attention has to read every past token, and in the first engine that soon took longer than the matrix work. Storing each past value in one byte instead of four, and reading more of them at once, made a past token about 11 times cheaper. The newer chips also send all the attention heads of a layer through as one command, and no longer wait for each memory write before they start the next. The same guesser writes 9 to 10% more tokens per second that way.</p>
       <figure class="project-detail__figure"><a href="malleable-speed-context.png"><img src="malleable-speed-context.png" alt="Speed against context length: the first engine falls from about 178 to 74 tokens per second at 400 tokens, the current design from 384 to 310" loading="lazy" /></a><figcaption>Measured on the card without guessing.</figcaption></figure>
+      <p>Then I filled the chip up to its limit of 4,096 tokens. There is no sudden drop: every past token adds the same small amount to a step. At about 2,000 tokens of context a step takes twice as long as on short text. Close to the limit it takes three times as long, and the first word needs 8 seconds. What slows it down is the path that brings past text to the attention unit, which is eight times narrower than the one for the weights. The memory itself is far from full.</p>
+      <figure class="project-detail__figure"><a href="malleable-context.png"><img src="malleable-context.png" alt="Two charts against context length. Tokens per second fall from 567 at 128 tokens to 387 at 1,024, 315 at 2,048, 219 at 3,072 and 182 at 4,029. The wait for the first word grows from 0.1 to 8.1 seconds" loading="lazy" /></a><figcaption>One long text cut to different lengths, measured on the card with guessing.</figcaption></figure>
     </section>
 
     <section class="project-detail__section">
@@ -162,11 +177,12 @@
     <section class="project-detail__section">
       <h2>Limits and next steps</h2>
       <ul>
-        <li>The guessers are still weaker on some kinds of text: the gain ranges from 1.36× to 2.47× over the 42 texts.</li>
+        <li>The guessers are still weaker on some kinds of text. Before this update the gain from guessing ranged from 1.36× to 2.47× over the 42 texts. The newest guessers average 1.6% faster on those texts, but the eight familiar ones stay at 667.</li>
         <li>The design meets 250 MHz with no time to spare, so the next gains should come from better guessers, which need no new chip.</li>
-        <li>Tested with up to about 400 tokens of text, one request at a time. Long prompts start slowly, at about 0.9 ms a token.</li>
+        <li>A prompt and its answer can hold 4,096 tokens together, one request at a time. More needs a new chip image. Long prompts start slowly, at 1 to 2 ms a token.</li>
+        <li>The sessions are simulated, not real users. The card still loads a whole program for every request, and that wait is not in the speeds above.</li>
         <li>Qwen3-0.6B is the only real model running today. Qwen3.5, LFM2 and INT4 are not implemented.</li>
-        <li>I have not measured energy per token.</li>
+        <li>I have not measured energy per token. The card’s own meter shows about 24 watts for the FPGA core while it writes, without the memory or the rest of the card.</li>
       </ul>
     </section>
 
