@@ -80,11 +80,11 @@
         </a>
         <a href="project-malleable-fpga-ai.html" class="recent-work-card" data-reveal style="--reveal-delay:.1s">
           <div class="recent-work-card__media">
-            <img src="malleable-card.png" alt="Tokens per second for six versions of the design: 107, 135, 248, 492, 541 and 667" loading="lazy" />
+            <img src="malleable-card.png?v=2" alt="Tokens per second for seven versions of the design: 107, 135, 248, 492, 541, 667 and 674" loading="lazy" />
           </div>
           <span class="recent-work-card__meta">2026 · In progress</span>
           <h3 class="recent-work-card__title">Malleable FPGA AI</h3>
-          <p class="recent-work-card__desc">A transformer inference accelerator with its own RTL and compiler. It runs Qwen3-0.6B on an AWS F2 FPGA at 667 tokens per second, with small on-chip networks that guess the next tokens and follow what the person is doing.</p>
+          <p class="recent-work-card__desc">A transformer inference accelerator with its own RTL and compiler. It runs Qwen3-0.6B on an AWS F2 FPGA at up to 674 tokens per second, with small on-chip networks that guess the next tokens and adapt to the person using it.</p>
           <span class="recent-work-card__link project-link">View details <span class="arrow" aria-hidden="true">→</span></span>
         </a>
         <a href="project-neurosig.html" class="recent-work-card" data-reveal style="--reveal-delay:.2s">
@@ -245,7 +245,7 @@
           </div>
           <h3 class="project-title">Malleable FPGA AI (In Progress)</h3>
           <p class="project-desc">
-            A transformer inference accelerator with its own RTL and a compiler for Llama-style decoders. It runs all 28 layers of Qwen3-0.6B on an AWS F2 FPGA at 250 MHz and 667 tokens per second. Two small networks on the same chip guess the next tokens, and one read of the weights checks the guesses. Every generated token matches the integer reference.
+            A transformer inference accelerator with its own RTL and a compiler for Llama-style decoders. It runs all 28 layers of Qwen3-0.6B on an AWS F2 FPGA at 250 MHz: 674 tokens per second on familiar texts and 558 over whole chats. Two small networks on the same chip guess the next tokens, one read of the weights checks the guesses, and the guesses adapt to the person. Every generated token matches the integer reference.
           </p>
           <a href="project-malleable-fpga-ai.html" class="project-link">View details <span class="arrow" aria-hidden="true">→</span></a>
         </article>
